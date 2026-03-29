@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>🐬 돌고래하우스 CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080F1C;--bg2:#0D1829;--bg3:#112035;--bg4:#162840;
+  --blue:#1B6BAD;--sky:#3D9FE8;--skylt:#7DC8FF;
+  --acc:#F5A623;--acclt:#FFCF6B;
+  --grn:#22C55E;--red:#EF4444;--ylw:#EAB308;--pur:#8B5CF6;--teal:#14B8A6;
+  --wht:#EEF4FF;--gray:#6B7E96;--ltgray:#A8BECF;
+  --card:#0C1B2C;--card2:#112030;--bdr:#1A3050;--bdr2:#1E3A5A;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--wht);min-height:100vh;font-size:13px;}
+.app{display:flex;height:100vh;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sb{width:210px;background:var(--bg2);border-right:1px solid var(--bdr);display:flex;flex-direction:column;flex-shrink:0;}
+.sb-logo{padding:16px 14px 12px;border-bottom:1px solid var(--bdr);}
+.sb-logo .logo{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--sky);letter-spacing:1px;}
+.sb-logo .sub{font-size:9px;color:var(--gray);margin-top:2px;}
+.sb-stats{padding:10px 14px;border-bottom:1px solid var(--bdr);display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.ss{background:var(--bg3);border:1px solid var(--bdr);border-radius:7px;padding:6px 8px;text-align:center;}
+.ss-n{font-family:'Bebas Neue',sans-serif;font-size:20px;line-height:1;}
+.ss-l{font-size:9px;color:var(--gray);}
+.sb-nav{flex:1;padding:8px;}
+.nv{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--gray);font-size:12px;margin-bottom:2px;transition:.15s;}
+.nv:hover{background:var(--bdr);color:var(--wht);}
+.nv.on{background:rgba(61,159,232,.13);color:var(--sky);font-weight:600;}
+.nv-ic{font-size:14px;width:18px;text-align:center;}
+.sb-bot{padding:10px 14px;border-top:1px solid var(--bdr);}
+.up-btn{width:100%;background:rgba(61,159,232,.12);border:1px dashed var(--sky);border-radius:7px;padding:7px;color:var(--sky);font-size:11px;font-weight:600;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:.15s;}
+.up-btn:hover{background:rgba(61,159,232,.22);}
+
+/* ── MAIN ── */
+.main-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{padding:10px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;background:var(--bg2);flex-shrink:0;}
+.tb-title{font-size:15px;font-weight:700;margin-right:auto;}
+.srch{background:var(--bg3);border:1px solid var(--bdr);border-radius:7px;padding:5px 11px;color:var(--wht);font-size:12px;font-family:'Noto Sans KR',sans-serif;width:180px;}
+.srch:focus{outline:none;border-color:var(--sky);}
+.btn{padding:5px 12px;border-radius:7px;font-size:11px;font-weight:700;border:none;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:.15s;}
+.btn-p{background:var(--blue);color:#fff;} .btn-p:hover{background:var(--sky);color:var(--bg);}
+.btn-s{background:var(--bdr);color:var(--ltgray);} .btn-s:hover{background:var(--bdr2);}
+.btn-g{background:rgba(34,197,94,.15);color:#86EFAC;border:1px solid rgba(34,197,94,.25);}
+.btn-g:hover{background:rgba(34,197,94,.25);}
+.btn-r{background:rgba(239,68,68,.15);color:#FCA5A5;border:1px solid rgba(239,68,68,.25);}
+.btn-r:hover{background:rgba(239,68,68,.25);}
+.btn-o{background:rgba(245,166,35,.15);color:var(--acclt);border:1px solid rgba(245,166,35,.25);}
+.btn-o:hover{background:rgba(245,166,35,.25);}
+
+.scroll-area{flex:1;overflow-y:auto;padding:14px 18px;}
+.page{display:none;}.page.on{display:block;}
+
+/* ── FILTER ── */
+.fbar{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center;}
+.fc{padding:3px 11px;border-radius:16px;font-size:11px;font-weight:600;border:1px solid var(--bdr);background:transparent;color:var(--gray);cursor:pointer;transition:.15s;}
+.fc:hover,.fc.on{background:var(--blue);color:#fff;border-color:var(--blue);}
+.fc-count{font-size:10px;margin-left:3px;opacity:.7;}
+
+/* ── CLIENT CARD ── */
+.cc{background:var(--card);border:1px solid var(--bdr);border-radius:13px;margin-bottom:12px;overflow:hidden;transition:.18s;}
+.cc:hover{border-color:rgba(61,159,232,.35);}
+.cc.status-완료{border-left:3px solid var(--grn);}
+.cc.status-계약{border-left:3px solid var(--acc);}
+.cc.status-보류{border-left:3px solid var(--gray);}
+.cc.status-일정{border-left:3px solid var(--sky);}
+
+/* HEAD */
+.cc-h{display:flex;align-items:center;gap:11px;padding:11px 14px;border-bottom:1px solid var(--bdr);}
+.rk{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:17px;flex-shrink:0;}
+.r1{background:var(--acc);color:var(--bg);} .r2{background:#D4AF37;color:var(--bg);}
+.r3{background:var(--sky);color:var(--bg);} .r4{background:var(--grn);color:var(--bg);}
+.r5{background:#E87530;color:#fff;} .r6{background:var(--pur);color:#fff;}
+.r7{background:var(--teal);color:var(--bg);} .r8{background:#3B82F6;color:#fff;} .r9{background:#64748B;color:#fff);}
+.rk.custom{background:var(--blue);color:#fff;font-size:11px;font-family:'Noto Sans KR',sans-serif;font-weight:700;}
+.ci{flex:1;min-width:0;}
+.cn{font-size:13px;font-weight:700;}
+.cp{font-size:11px;color:var(--gray);margin-left:6px;}
+.cr{font-size:11px;color:var(--sky);margin-top:1px;}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;}
+.tag{padding:1px 6px;border-radius:5px;font-size:10px;font-weight:600;}
+.tr{background:rgba(239,68,68,.15);color:#FCA5A5;border:1px solid rgba(239,68,68,.2);}
+.to{background:rgba(245,166,35,.15);color:var(--acclt);border:1px solid rgba(245,166,35,.2);}
+.tb{background:rgba(61,159,232,.12);color:var(--skylt);border:1px solid rgba(61,159,232,.2);}
+.tg{background:rgba(34,197,94,.12);color:#86EFAC;border:1px solid rgba(34,197,94,.2);}
+.tgy{background:rgba(107,126,148,.1);color:var(--ltgray);border:1px solid var(--bdr);}
+.tp{background:rgba(139,92,246,.15);color:#C4B5FD;border:1px solid rgba(139,92,246,.2);}
+
+/* STATUS BADGE */
+.st-badge{padding:3px 10px;border-radius:5px;font-size:10px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+.st-대기{background:rgba(107,126,148,.15);color:var(--ltgray);border:1px solid var(--bdr);}
+.st-일정{background:rgba(61,159,232,.18);color:var(--skylt);border:1px solid rgba(61,159,232,.3);}
+.st-완료{background:rgba(34,197,94,.18);color:#86EFAC;border:1px solid rgba(34,197,94,.3);}
+.st-계약{background:rgba(245,166,35,.2);color:var(--acclt);border:1px solid rgba(245,166,35,.3);}
+.st-보류{background:rgba(107,126,148,.12);color:var(--gray);border:1px solid var(--bdr);}
+
+.call-b{background:transparent;border:1px solid var(--bdr);border-radius:6px;padding:4px 10px;font-size:10px;color:var(--ltgray);cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:.15s;white-space:nowrap;}
+.call-b:hover{background:var(--grn);color:var(--bg);border-color:var(--grn);}
+
+/* BODY — 4 COLS */
+.cc-b{display:grid;grid-template-columns:190px 1fr 1fr 1fr;border-bottom:1px solid var(--bdr);}
+.col{padding:11px 13px;border-right:1px solid var(--bdr);font-size:11px;}
+.col:last-child{border-right:none;}
+.col-hd{font-size:9px;color:var(--gray);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;}
+
+/* CONDITIONS */
+.cdr{display:flex;justify-content:space-between;margin-bottom:5px;gap:6px;}
+.cdl{color:var(--gray);font-size:10px;flex-shrink:0;}
+.cdv{color:var(--wht);font-weight:500;font-size:10px;text-align:right;}
+.cdv.ok{color:var(--grn);}.cdv.warn{color:var(--red);}.cdv.hl{color:var(--acc);}
+.ln{background:rgba(61,159,232,.08);border:1px solid rgba(61,159,232,.16);border-radius:6px;padding:6px 8px;font-size:10px;color:#93C5FD;line-height:1.6;margin-top:7px;}
+.ln b{color:var(--acc);}
+
+/* PROPS */
+.pr{background:rgba(61,159,232,.05);border:1px solid rgba(61,159,232,.1);border-radius:7px;padding:7px 9px;margin-bottom:5px;cursor:default;}
+.pr.top{border-color:rgba(245,166,35,.25);background:rgba(245,166,35,.04);}
+.pr-head{display:flex;align-items:flex-start;gap:7px;}
+.pnum{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.p1{background:var(--acc);color:var(--bg);}.p2{background:var(--sky);color:var(--bg);}.p3{background:#4B6080;color:#fff;}
+.pn{font-size:12px;font-weight:700;flex:1;}
+.pt{font-size:9px;padding:1px 4px;border-radius:3px;margin-left:3px;vertical-align:middle;}
+.pt-n{background:rgba(34,197,94,.18);color:#86EFAC;}.pt-o{background:rgba(139,92,246,.18);color:#C4B5FD;}
+.pinfo{font-size:10px;color:var(--gray);margin-top:3px;line-height:1.6;margin-left:25px;}
+.pinfo .hi{color:var(--acc);}.pinfo .ok{color:var(--grn);}
+/* building contact inside prop */
+.pcall{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;margin-left:25px;}
+.pcall-btn{background:rgba(61,159,232,.12);border:1px solid rgba(61,159,232,.25);border-radius:5px;padding:2px 8px;font-size:10px;color:var(--skylt);cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:.15s;}
+.pcall-btn:hover{background:var(--grn);color:var(--bg);border-color:var(--grn);}
+
+/* MEMO */
+.memo-list{display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;margin-bottom:7px;}
+.mi{background:var(--bg3);border:1px solid var(--bdr);border-radius:6px;padding:6px 8px;}
+.mi-meta{display:flex;justify-content:space-between;margin-bottom:2px;}
+.mi-auth{font-size:10px;font-weight:700;color:var(--sky);}
+.mi-date{font-size:9px;color:var(--gray);}
+.mi-text{font-size:11px;color:var(--wht);line-height:1.5;}
+.mi-st{display:inline-block;font-size:9px;padding:1px 5px;border-radius:4px;margin-top:2px;}
+.ms-상담{background:rgba(61,159,232,.16);color:var(--skylt);}
+.ms-투어{background:rgba(245,166,35,.16);color:var(--acclt);}
+.ms-계약{background:rgba(34,197,94,.16);color:#86EFAC;}
+.ms-보류{background:rgba(107,126,148,.14);color:var(--ltgray);}
+.memo-add{display:flex;flex-direction:column;gap:4px;}
+.memo-ta{background:var(--bg);border:1px solid var(--bdr);border-radius:6px;padding:6px 8px;color:var(--wht);font-size:11px;font-family:'Noto Sans KR',sans-serif;resize:none;width:100%;height:46px;}
+.memo-ta:focus{outline:none;border-color:var(--sky);}
+.memo-row{display:flex;gap:4px;}
+.mini-sel{background:var(--bg);border:1px solid var(--bdr);border-radius:5px;padding:3px 6px;color:var(--wht);font-size:10px;font-family:'Noto Sans KR',sans-serif;flex:1;}
+.mini-sel:focus{outline:none;}
+.memo-save{background:var(--blue);color:#fff;border:none;border-radius:5px;padding:4px 9px;font-size:10px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;}
+.memo-save:hover{background:var(--sky);color:var(--bg);}
+
+/* NOTES (비고) */
+.notes-area{width:100%;background:var(--bg);border:1px solid var(--bdr);border-radius:6px;padding:6px 8px;color:var(--wht);font-size:11px;font-family:'Noto Sans KR',sans-serif;resize:none;height:60px;margin-bottom:5px;}
+.notes-area:focus{outline:none;border-color:var(--acc);}
+.notes-saved{font-size:9px;color:var(--grn);margin-top:2px;display:none;}
+
+/* FOOTER */
+.cc-f{padding:7px 14px;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.1);flex-wrap:wrap;}
+.chks{display:flex;gap:9px;flex-wrap:wrap;}
+.chk{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--gray);cursor:pointer;}
+.chk input{cursor:pointer;accent-color:var(--grn);}
+.chk.dn{color:var(--grn);text-decoration:line-through;}
+.st-btns{margin-left:auto;display:flex;gap:5px;}
+.stb{padding:4px 10px;border-radius:6px;font-size:10px;font-weight:700;border:none;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:.15s;}
+.stb:hover{filter:brightness(1.15);}
+.stb-s{background:var(--sky);color:var(--bg);}
+.stb-d{background:var(--grn);color:var(--bg);}
+.stb-c{background:var(--acc);color:var(--bg);}
+.stb-h{background:var(--gray);color:#fff;}
+
+/* ── MODALS ── */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:999;display:none;align-items:center;justify-content:center;}
+.ov.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--bdr2);border-radius:14px;padding:22px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+.modal-t{font-size:15px;font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+.modal-x{background:none;border:none;color:var(--gray);font-size:18px;cursor:pointer;}
+.fg{margin-bottom:11px;}
+.fl{font-size:11px;color:var(--gray);margin-bottom:3px;display:block;}
+.fi{width:100%;background:var(--bg3);border:1px solid var(--bdr);border-radius:7px;padding:7px 10px;color:var(--wht);font-size:12px;font-family:'Noto Sans KR',sans-serif;}
+.fi:focus{outline:none;border-color:var(--sky);}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn-full{width:100%;background:var(--blue);color:#fff;border:none;border-radius:8px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;margin-top:4px;}
+.btn-full:hover{background:var(--sky);color:var(--bg);}
+
+/* ── PROP SEARCH ── */
+.prop-srch-modal{width:680px;}
+.prop-table{width:100%;border-collapse:collapse;font-size:11px;}
+.prop-table th{background:var(--bg3);padding:6px 8px;text-align:left;color:var(--gray);font-weight:600;border-bottom:1px solid var(--bdr);}
+.prop-table td{padding:5px 8px;border-bottom:1px solid var(--bdr);color:var(--ltgray);vertical-align:top;}
+.prop-table tr:hover td{background:rgba(61,159,232,.06);}
+.prop-table .pn-cell{font-weight:700;color:var(--wht);}
+.prop-table .dep-ok{color:var(--grn);font-weight:700;}
+.prop-table .dep-num{color:var(--acc);}
+.prop-add-btn{background:var(--blue);color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+.prop-add-btn:hover{background:var(--sky);color:var(--bg);}
+.p-call-sm{font-size:10px;color:var(--skylt);}
+
+/* PROP REGION FILTER */
+.reg-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;}
+.rt{padding:2px 9px;border-radius:12px;font-size:10px;border:1px solid var(--bdr);background:transparent;color:var(--gray);cursor:pointer;}
+.rt.on{background:var(--blue);color:#fff;border-color:var(--blue);}
+
+/* ── CHECKLIST & STRATEGY ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:11px;padding:16px;}
+.card-t{font-size:12px;font-weight:700;margin-bottom:11px;}
+.cl-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--gray);margin-bottom:8px;cursor:pointer;}
+.cl-item input{cursor:pointer;accent-color:var(--grn);}
+.cl-item.dn{color:var(--grn);text-decoration:line-through;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:4px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){.cc-b{grid-template-columns:170px 1fr 1fr;} .cc-b .col:last-child{display:none;}}
+@media(max-width:820px){.cc-b{grid-template-columns:1fr;}.col{border-right:none;border-bottom:1px solid var(--bdr);}}
+@media(max-width:600px){.sb{display:none;}.g2{grid-template-columns:1fr;}}
+
+/* Empty state */
+.empty{text-align:center;padding:40px;color:var(--gray);font-size:13px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ── SIDEBAR ── -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="logo">🐬 DOLPHIN CRM</div>
+    <div class="sub">돌고래하우스 영업 관리 시스템</div>
+  </div>
+  <div class="sb-stats" id="sbStats"></div>
+  <nav class="sb-nav">
+    <div class="nv on" data-page="tour" onclick="goPage('tour',this)"><span class="nv-ic">🗓</span>투어 리스트</div>
+    <div class="nv" data-page="props" onclick="goPage('props',this)"><span class="nv-ic">🏠</span>매물 전체</div>
+    <div class="nv" data-page="check" onclick="goPage('check',this)"><span class="nv-ic">✅</span>투어 체크리스트</div>
+  </nav>
+  <div class="sb-bot">
+    <button class="up-btn" onclick="openXlsxModal()">📂 엑셀 불러오기</button>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main-wrap">
+  <div class="topbar">
+    <div class="tb-title" id="pageTitle">투어 리스트</div>
+    <input class="srch" placeholder="이름·번호·지역 검색..." id="srchBox" oninput="filterClients()">
+    <button class="btn btn-p" onclick="openAddClientModal()">+ 손님 추가</button>
+  </div>
+
+  <div class="scroll-area">
+
+    <!-- ── 투어 리스트 ── -->
+    <div id="page-tour" class="page on">
+      <div class="fbar" id="filterBar"></div>
+      <div id="clientGrid"></div>
+    </div>
+
+    <!-- ── 매물 전체 ── -->
+    <div id="page-props" class="page">
+      <div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input class="srch" style="width:220px;" placeholder="매물명 검색..." id="propSrch" oninput="filterProps()">
+        <div class="reg-tabs" id="propRegTabs"></div>
+        <label class="fc" style="display:flex;align-items:center;gap:4px;">
+          <input type="checkbox" id="depOnlyChk" onchange="filterProps()"> 무입주만
+        </label>
+      </div>
+      <div id="propListMain"></div>
+    </div>
+
+    <!-- ── 체크리스트 ── -->
+    <div id="page-check" class="page">
+      <div class="g2">
+        <div class="card"><div class="card-t" style="color:var(--sky)">🚗 출발 전</div>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 손님 신용·기대출·조건 재확인</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 추천 매물 3개 주소 네비 저장</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 건물 분양사무실 연락처 확인</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 실입주금·월납입금 시뮬레이션</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> R + 취득세 지원 조건 확인</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 손님 당일 확정 문자 발송</label>
+        </div>
+        <div class="card"><div class="card-t" style="color:var(--acc)">🏠 현장 방문 시</div>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 채광·환기·층간소음 체크</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 주차공간 직접 확인</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 옵션 리스트 현장 대조</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 손님 반응 포인트 메모</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 3개 투어 후 1순위 확인</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 계약 의향 파악</label>
+        </div>
+        <div class="card"><div class="card-t" style="color:var(--grn)">💬 투어 후</div>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> CRM에 미팅 메모 즉시 입력</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 1순위 매물 잔여 호실 재확인</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 대출 구조 최종 설계</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 다음 미팅/계약 일정 확정</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 관리현황 업데이트</label>
+        </div>
+        <div class="card"><div class="card-t" style="color:var(--red)">⚡ 클로징</div>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 월세 vs 월납입금 비교 제시</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 잔여 호실 희소성 언급</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> R+취득세 실제 금액 제시</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> "지금 이 조건이 언제까지" 타이밍</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 계약금 소액 가능 여부</label>
+          <label class="cl-item"><input type="checkbox" onchange="toggleCl(this)"> 계약서 작성 일정 확정</label>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /scroll-area -->
+</div><!-- /main-wrap -->
+</div><!-- /app -->
+
+<!-- ── ADD CLIENT MODAL ── -->
+<div class="ov" id="addClientModal">
+  <div class="modal">
+    <div class="modal-t">👤 손님 추가 <button class="modal-x" onclick="closeModal('addClientModal')">✕</button></div>
+    <div class="fg-row">
+      <div class="fg"><label class="fl">이름 *</label><input class="fi" id="nc_name" placeholder="예: 인천 손님"></div>
+      <div class="fg"><label class="fl">전화번호 *</label><input class="fi" id="nc_phone" placeholder="010-0000-0000"></div>
+    </div>
+    <div class="fg-row">
+      <div class="fg"><label class="fl">희망지역</label><input class="fi" id="nc_region" placeholder="예: 인천 미추홀구"></div>
+      <div class="fg"><label class="fl">예산 (만원)</label><input class="fi" id="nc_budget" type="number" placeholder="25000"></div>
+    </div>
+    <div class="fg-row">
+      <div class="fg"><label class="fl">신용점수 (KCB)</label><input class="fi" id="nc_credit" type="number" placeholder="750"></div>
+      <div class="fg"><label class="fl">기대출 (만원)</label><input class="fi" id="nc_loan" type="number" placeholder="0"></div>
+    </div>
+    <div class="fg-row">
+      <div class="fg"><label class="fl">이사 시기</label><input class="fi" id="nc_move" placeholder="예: 5월, 미정"></div>
+      <div class="fg"><label class="fl">무입주 희망</label>
+        <select class="fi" id="nc_minDep"><option value="0">미정</option><option value="1">원함</option><option value="2">필수</option></select>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">특이사항 / 조건</label><textarea class="fi" id="nc_note" rows="2" placeholder="기타 조건이나 메모..."></textarea></div>
+    <button class="btn-full" onclick="addClient()">손님 추가하기</button>
+  </div>
+</div>
+
+<!-- ── PROP SEARCH MODAL ── -->
+<div class="ov" id="propSearchModal">
+  <div class="modal prop-srch-modal">
+    <div class="modal-t">🏠 매물 추가 <button class="modal-x" onclick="closeModal('propSearchModal')">✕</button></div>
+    <div style="display:flex;gap:6px;margin-bottom:8px;">
+      <input class="fi" id="propSearchInput" placeholder="매물명 검색..." oninput="renderPropSearchTable()" style="flex:1;">
+      <select class="fi" id="propSearchReg" onchange="renderPropSearchTable()" style="width:130px;">
+        <option value="">전체 지역</option>
+      </select>
+    </div>
+    <div id="propSearchTable" style="max-height:400px;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- ── XLSX MODAL ── -->
+<div class="ov" id="xlsxModal">
+  <div class="modal" style="width:400px;">
+    <div class="modal-t">📂 엑셀 불러오기 <button class="modal-x" onclick="closeModal('xlsxModal')">✕</button></div>
+    <p style="font-size:11px;color:var(--ltgray);margin-bottom:14px;line-height:1.7;">
+      매물관리 시스템에서 <b style="color:var(--sky)">📥 엑셀 저장</b> 버튼으로 내보낸 파일을 업로드하면 자동으로 반영됩니다.<br>
+      손님 DB는 <b style="color:var(--acc)">손님 추가</b> 버튼으로 직접 입력해주세요.
+    </p>
+    <div style="border:2px dashed var(--bdr);border-radius:9px;padding:24px;text-align:center;color:var(--gray);font-size:12px;" id="dropZone">
+      📎 파일을 여기에 드래그하거나<br><br>
+      <label style="cursor:pointer;color:var(--sky);font-weight:700;">파일 선택<input type="file" accept=".xlsx" style="display:none;" onchange="handleXlsxUpload(this)"></label>
+    </div>
+    <div id="xlsxStatus" style="font-size:11px;margin-top:10px;color:var(--grn);"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════ DATA ═══════════════════════════
+// Full property dataset embedded
+const ALL_PROPS = [{"id":"N0","type":"신축","region":"인천 부평구","name":"그라페","addr":"인천 부평구 부평문화로116번길 16","roomType":"쓰리룸","price":28800,"dep":7000,"monthly":1.1,"taxSupport":false,"r":2000,"duplex":false,"feat":"전세대 OP, 대형3룸, 자주식주차 100%, 분양가: 28,800만~45,100만 (층별 상이, 3~9층)","contacts":["032-464-1621"]},{"id":"N1","type":"신축","region":"인천 부평구","name":"디베리움","addr":"인천 부평구 경인로890번길 56","roomType":"쓰리룸","price":33000,"dep":5000,"monthly":1.4,"taxSupport":true,"r":2000,"duplex":false,"feat":"더블역세권, 자주식주차 100%, 희사채 가능. 분양가: 33,000~35,000만 (잔여호실 기준)","contacts":["010-9477-2663","032-529-2663"]},{"id":"N2","type":"신축","region":"인천 부평구","name":"라온주택","addr":"인천 부평구 충선로73번길 27","roomType":"쓰리룸","price":24000,"dep":2000,"monthly":1.1,"taxSupport":false,"r":2000,"duplex":false,"feat":"마지막 1호실, 재개발 예정구역","contacts":["010-9354-1991","010-2308-0450"]},{"id":"N3","type":"신축","region":"인천 부평구","name":"미라클","addr":"인천 부평구 장제로156번길 21","roomType":"쓰리룸","price":23500,"dep":0,"monthly":1.2,"taxSupport":true,"r":1500,"duplex":false,"feat":"1001호 하나남음 담보실입 70% ⚠️무입주불가","contacts":["010-4510-3020"]},{"id":"N4","type":"신축","region":"인천 부평구","name":"부평 늘해랑 APT","addr":"인천 부평구 장제로 55","roomType":"쓰리룸","price":35200,"dep":4000,"monthly":1.6,"taxSupport":true,"r":2000,"duplex":false,"feat":"GTX-B 부평역 도보 4분, APT+OP 133세대","contacts":["010-4448-9191","010-9745-4060"]},{"id":"N5","type":"신축","region":"인천 부평구","name":"부평 아트리움 APT","addr":"인천 부평구 장제로 120","roomType":"쓰리룸","price":36900,"dep":8000,"monthly":1.4,"taxSupport":true,"r":2000,"duplex":false,"feat":"GTX-B 착공완료, 부평역 도보 10분, 총 126세대","contacts":[]},{"id":"N6","type":"신축","region":"인천 부평구","name":"삼성빌라","addr":"인천 부평구 부평문화로153번길 40","roomType":"쓰리룸","price":24000,"dep":2000,"monthly":1.1,"taxSupport":true,"r":1500,"duplex":false,"feat":"501호 마지막 1개(방2/화1/테라스), 재개발 예정","contacts":["010-9354-1991","010-2308-0450"]},{"id":"N7","type":"신축","region":"인천 부평구","name":"센터빌","addr":"인천 부평구 경원대로1431번길 34","roomType":"쓰리룸","price":28800,"dep":2000,"monthly":1.3,"taxSupport":true,"r":2000,"duplex":false,"feat":"총 112세대, 주거용 OP+주택 혼합","contacts":["010-3981-0781"]},{"id":"N8","type":"신축","region":"인천 부평구","name":"스카이시티","addr":"인천 부평구 시장로 84","roomType":"쓰리룸","price":33900,"dep":8000,"monthly":1.3,"taxSupport":true,"r":2500,"duplex":false,"feat":"901호 하나남음, 가계대출 70%","contacts":[]},{"id":"N9","type":"신축","region":"인천 부평구","name":"해피리치빌","addr":"인천 부평구 경인로1012번길 21","roomType":"쓰리룸","price":29900,"dep":8000,"monthly":1.1,"taxSupport":false,"r":2500,"duplex":false,"feat":"401호 하나 남음","contacts":["010-3021-4572"]},{"id":"N10","type":"신축","region":"인천 부평구","name":"금강팰리스","addr":"인천 부평구 일신로40번길 53","roomType":"쓰리룸","price":24000,"dep":28000,"monthly":0.0,"taxSupport":false,"r":0,"duplex":false,"feat":"더블인정X, 분양광고 금지, 분양가: 24,000~35,500만 (잔여: 202·303·401·501·502호), 리베이트 업가능함","contacts":["010-5727-6151"]},{"id":"N11","type":"신축","region":"인천 중구","name":"누벨르시티","addr":"인천 중구 서해대로449번길 27","roomType":"쓰리룸","price":23000,"dep":1000,"monthly":1.1,"taxSupport":false,"r":1500,"duplex":false,"feat":"신포역·송의역 더블역세권, 저층 무입가능","contacts":["010-8000-8487"]},{"id":"N12","type":"신축","region":"인천","name":"더 아이브","addr":"인천 미추홀구 미추홀대로598번길 63","roomType":"쓰리룸","price":33000,"dep":3000,"monthly":1.5,"taxSupport":false,"r":3000,"duplex":false,"feat":"더블X, 풀옵션(에어컨·냉장고·세탁기 등)","contacts":["010-3199-8289","010-9849-2208"]},{"id":"N13","type":"신축","region":"인천 미추홀구","name":"동부미소지음4차","addr":"인천 미추홀구 한나루로586번길 108","roomType":"쓰리룸","price":25900,"dep":2500,"monthly":1.2,"taxSupport":false,"r":1500,"duplex":false,"feat":"실입 3천 이하","contacts":["010-3190-2113","010-3288-9814"]},{"id":"N14","type":"신축","region":"인천 미추홀구","name":"센트레뷰 오피스텔","addr":"인천 미추홀구 경인로 452","roomType":"쓰리룸","price":26000,"dep":7000,"monthly":1.0,"taxSupport":false,"r":1000,"duplex":false,"feat":"인천2호선 석바위시장역 도보 3초, 주안2·4동 재정비촉진지구","contacts":["010-3797-7560"]},{"id":"N15","type":"신축","region":"인천 부평구","name":"아레테","addr":"인천 부평구 장제로 88","roomType":"쓰리룸","price":39700,"dep":4000,"monthly":1.8,"taxSupport":true,"r":2000,"duplex":false,"feat":"더블인정X, 부평역 초역세권, 오피스텔 198세대","contacts":["010-3205-7933","010-9466-6070"]},{"id":"N16","type":"신축","region":"인천 부평구","name":"이모시온","addr":"인천 부평구 부평문화로106번길 24","roomType":"쓰리룸","price":26000,"dep":2000,"monthly":1.2,"taxSupport":false,"r":2000,"duplex":false,"feat":"트리플역세권, GTX-B 노선, 오피스텔 216세대, 분양가·광고 노출금지","contacts":["010-2021-9260"]},{"id":"N17","type":"신축","region":"인천 미추홀구","name":"이안애","addr":"인천 미추홀구 경인북길 309","roomType":"쓰리룸","price":22900,"dep":3000,"monthly":1.0,"taxSupport":true,"r":2000,"duplex":true,"feat":"더블X, 분양가 노출금지, 전세대 에어컨2대·자주식주차100%, 잔여: 201·303·502·503호","contacts":["010-8208-0516"]},{"id":"N18","type":"신축","region":"인천 미추홀구","name":"DS타워","addr":"인천 미추홀구 아암대로 67","roomType":"쓰리룸","price":33800,"dep":3000,"monthly":1.5,"taxSupport":false,"r":2000,"duplex":false,"feat":"당일계약 할인이벤트, 고층 바다뷰·테라스, 인하대병원 5분","contacts":["010-8380-8924","010-8037-8224"]},{"id":"N19","type":"신축","region":"인천 서구","name":"SK타운빌","addr":"인천 서구 승학로299번길 1-8","roomType":"쓰리룸","price":33200,"dep":30000,"monthly":0.2,"taxSupport":false,"r":1500,"duplex":false,"feat":"더블인정X, 서구청역·아시아드 5분, 자주식주차100%","contacts":["010-8387-0874","010-5904-6296"]},{"id":"N20","type":"신축","region":"인천 미추홀구","name":"골드파크","addr":"인천 미추홀구 문학길70번길 1","roomType":"쓰리룸","price":23000,"dep":0,"monthly":1.2,"taxSupport":true,"r":2000,"duplex":true,"feat":"1동 401호 복층 마지막 1개, 담보 무입가능","contacts":["010-3663-9109","010-2284-2351"]},{"id":"N21","type":"신축","region":"인천 남동구","name":"글램하우스","addr":"인천 남동구 남동대로898번길 21-12","roomType":"쓰리룸","price":27900,"dep":1000,"monthly":1.3,"taxSupport":false,"r":2000,"duplex":false,"feat":"더블인정X, 분양가 노출금지, 간석오거리역·석천사거리역 인접","contacts":["010-8387-0874","010-5904-6296"]},{"id":"N22","type":"신축","region":"인천 계양구","name":"남강스타팰리스","addr":"인천 계양구 안산로 36","roomType":"쓰리룸","price":33500,"dep":5000,"monthly":1.4,"taxSupport":false,"r":1500,"duplex":true,"feat":"202호 OP, 1개 잔여, 계산역 3분, 세금지원 900만, 신용대출 가능","contacts":["010-4312-8207"]},{"id":"N23","type":"신축","region":"인천 서구","name":"더 라이프스테이","addr":"인천 서구 청마로51번안길 3","roomType":"쓰리룸","price":29900,"dep":4300,"monthly":1.3,"taxSupport":true,"r":1500,"duplex":false,"feat":"왕테라스/텃밭, 완정역 도보 5분, 검암역 자차 4분","contacts":["010-6287-1226"]},{"id":"N24","type":"신축","region":"인천 미추홀구","name":"로얄캐슬","addr":"인천 미추홀구 소성로294번길 17-32","roomType":"쓰리룸","price":33500,"dep":4000,"monthly":1.5,"taxSupport":false,"r":2000,"duplex":true,"feat":"더블인정X, 삼성시스템에어컨 4대, 복층 충고높음","contacts":["010-7105-3799","010-6670-1128"]},{"id":"N25","type":"신축","region":"인천 미추홀구","name":"베누시아","addr":"인천 미추홀구 경인로156번길 9-22","roomType":"쓰리룸","price":25000,"dep":2000,"monthly":1.2,"taxSupport":true,"r":1500,"duplex":false,"feat":"OP 15세대, 1호선 제물포역 도보 5분, 회사채 가능","contacts":["010-4901-1993","010-6744-4999"]},{"id":"N26","type":"신축","region":"인천 미추홀구","name":"보담하우스","addr":"인천 미추홀구 문학길 106","roomType":"쓰리룸","price":30000,"dep":6000,"monthly":1.2,"taxSupport":false,"r":1500,"duplex":true,"feat":"더블X, 인천터미널역·문학경기장역, 잔여: 1동 202·501호, 2동 201·501·502호","contacts":["010-5494-8772"]},{"id":"N27","type":"신축","region":"인천","name":"삼성아트빌","addr":"인천 미추홀구 수봉안길57번길 8-1","roomType":"쓰리룸","price":12700,"dep":5000,"monthly":0.4,"taxSupport":false,"r":1000,"duplex":false,"feat":"더블인정X, 엘베없음, 자주식주차100%, 즉시입주가능","contacts":["010-2950-9500"]},{"id":"N28","type":"신축","region":"인천 남동구","name":"솔리움","addr":"인천 남동구 간석로72번길 6","roomType":"쓰리룸","price":26700,"dep":2500,"monthly":1.2,"taxSupport":true,"r":2000,"duplex":false,"feat":"분양가·실입주금 노출금지, 간석오거리역 500m, 외국인 동일조건","contacts":["010-3981-0781","010-2021-9260"]},{"id":"N29","type":"신축","region":"인천 미추홀구","name":"SI PARK","addr":"인천 미추홀구 문학길 60","roomType":"쓰리룸","price":33000,"dep":5000,"monthly":1.4,"taxSupport":false,"r":2000,"duplex":false,"feat":"드레스룸·펜트리룸·에어컨5개, 헬스장·놀이터, 입주자회의실","contacts":["010-7105-3799","010-4510-3334"]},{"id":"N30","type":"신축","region":"인천 계양구","name":"아크로팰리스 OP","addr":"인천 계양구 계산로86번길 5","roomType":"쓰리룸","price":30900,"dep":1800,"monthly":1.5,"taxSupport":true,"r":1500,"duplex":false,"feat":"OP 잔여 3개(11층), GTX-D 확정호재, 계산전통시장 도보1분","contacts":["010-8810-3900"]},{"id":"N31","type":"신축","region":"인천 부평구","name":"안에안 ANEAN","addr":"인천 부평구 평천로 132","roomType":"쓰리룸","price":33000,"dep":3000,"monthly":1.5,"taxSupport":false,"r":1500,"duplex":false,"feat":"저층특가·고층특가, 갈산역·신곡역 더블역세권, 경인고속도로 부평IC인접","contacts":["010-8639-741"]},{"id":"N32","type":"신축","region":"인천 서구","name":"에이펙스 APEX","addr":"인천 서구 청라루비로 81","roomType":"쓰리룸","price":60000,"dep":0,"monthly":3.0,"taxSupport":false,"r":0,"duplex":false,"feat":"풀옵션, 1층 스타벅스·약국, 청라 고급 오피","contacts":["010-8981-5444","010-2765-3698"]},{"id":"N33","type":"신축","region":"인천 서구","name":"온누리정원","addr":"인천 서구 청마로34번길 33","roomType":"쓰리룸","price":27800,"dep":3000,"monthly":1.2,"taxSupport":true,"r":2000,"duplex":false,"feat":"완정역 도보권, 11단지 18세대","contacts":["010-8449-7848"]},{"id":"N34","type":"신축","region":"인천 남동구","name":"월드메르디앙 베네가","addr":"인천 남동구 남동대로922번길 15","roomType":"쓰리룸","price":29500,"dep":3100,"monthly":1.3,"taxSupport":true,"r":2000,"duplex":false,"feat":"외국인 동일, 간석오거리역 도보 2분(180m), GTX-B 인천시청역 차량 5분","contacts":["010-5956-8894","010-9092-8756"]},{"id":"N35","type":"신축","region":"인천 미추홀구","name":"이안 테라리움 제물포","addr":"인천 미추홀구 경인로 26","roomType":"쓰리룸","price":32500,"dep":28400,"monthly":0.2,"taxSupport":true,"r":1300,"duplex":false,"feat":"9~18층 냉장고 옵션, 냉장고X시 32,500만","contacts":["010-4668-7946","010-5253-9562"]},{"id":"N36","type":"신축","region":"인천 미추홀구","name":"인영N","addr":"인천 미추홀구 문학길 94","roomType":"쓰리룸","price":33000,"dep":5000,"monthly":1.4,"taxSupport":false,"r":2000,"duplex":false,"feat":"손님 있으면 미리 연락 요청","contacts":["010-6356-3211"]},{"id":"N37","type":"신축","region":"인천 남동구","name":"카르페디엠","addr":"인천 남동구 남동대로777번길 25","roomType":"쓰리룸","price":22500,"dep":3000,"monthly":1.0,"taxSupport":false,"r":2000,"duplex":false,"feat":"더블X, 구월 시청옆, 총 171세대 준공완료","contacts":["010-5830-5729"]},{"id":"N38","type":"신축","region":"인천 부평구","name":"테라스","addr":"인천 부평구 새갈로 39","roomType":"쓰리룸","price":31700,"dep":2000,"monthly":1.5,"taxSupport":false,"r":1800,"duplex":false,"feat":"전세대 테라스, 3개동 40세대, 갈산역 도보 10분","contacts":["010-5222-8363","010-8189-5840"]},{"id":"N39","type":"신축","region":"인천 계양구","name":"투에이치 디그니티","addr":"인천 계양구 마장로560번길 20","roomType":"쓰리룸","price":29200,"dep":6500,"monthly":1.1,"taxSupport":false,"r":2000,"duplex":false,"feat":"잔여 202·302·501·502호, 각방 시스템에어컨4대, 자동중문","contacts":[]},{"id":"N40","type":"신축","region":"인천 미추홀구","name":"품에지은","addr":"인천 미추홀구 경인로435번길 33","roomType":"쓰리룸","price":25500,"dep":3000,"monthly":1.1,"taxSupport":false,"r":4000,"duplex":false,"feat":"잔여 7개호실, 총 40세대, 시스템에어컨·공기순환기·파우더룸 기본","contacts":["010-5956-8894","010-4257-3777"]},{"id":"N41","type":"신축","region":"인천 미추홀구","name":"프라임 주안","addr":"인천 미추홀구 인하로 368","roomType":"쓰리룸","price":30000,"dep":25000,"monthly":0.3,"taxSupport":false,"r":1500,"duplex":false,"feat":"1호 야외테라스, 자주식주차100%, 관교중·관교여중 인접","contacts":["010-9024-7457","010-8773-4786"]},{"id":"N42","type":"신축","region":"인천 서구","name":"헤리티지","addr":"인천 서구 가현로117번길 84","roomType":"쓰리룸","price":27500,"dep":0,"monthly":1.4,"taxSupport":true,"r":0,"duplex":false,"feat":"테라스 특가, 곧 재개할 예정","contacts":["010-5098-7706"]},{"id":"N43","type":"신축","region":"인천 부평구","name":"호방사랑채","addr":"인천 부평구 백범로442번길 15","roomType":"쓰리룸","price":19600,"dep":3000,"monthly":0.8,"taxSupport":false,"r":1500,"duplex":false,"feat":"동암역 250m 도보4분, 전세대 시스템에어컨","contacts":["010-2966-9663","010-7700-8567"]},{"id":"N44","type":"신축","region":"인천 미추홀구","name":"휴먼시티","addr":"인천 미추홀구 한나루로599번길 5","roomType":"쓰리룸","price":32500,"dep":7000,"monthly":1.3,"taxSupport":false,"r":1500,"duplex":false,"feat":"감정가 3억5천, 모자란건 1년 등기 압류 무이자, 잔여: 201·202·301·302·401·402·501·502·701호","contacts":["010-8332-4231"]},{"id":"N45","type":"신축","region":"인천 남동구","name":"CM하우스","addr":"인천 남동구 구월로64번길 33","roomType":"쓰리룸","price":34900,"dep":3000,"monthly":1.6,"taxSupport":false,"r":1900,"duplex":false,"feat":"하이엔드, 인천시청역 470m GTX-B 착공, 잔여: 301·403·501·502·503호","contacts":["032-285-7001"]},{"id":"N46","type":"신축","region":"인천 서구","name":"DH더테라스3","addr":"인천 서구 승학로422번길 8","roomType":"쓰리룸","price":35900,"dep":5000,"monthly":1.5,"taxSupport":false,"r":1500,"duplex":false,"feat":"잔여: 302·401·402호, 전열교환기·시스템에어컨·강마루","contacts":["010-3190-2113","010-3288-9814"]},{"id":"N47","type":"신축","region":"인천 서구","name":"DH빌리지2","addr":"인천 서구 승학로421번길 8-1","roomType":"쓰리룸","price":23900,"dep":3000,"monthly":1.0,"taxSupport":false,"r":1500,"duplex":false,"feat":"잔여: 201·202·203·301·302·502호, 루바창·음식물분쇄기·강마루","contacts":["010-3190-2113","010-3288-9814"]},{"id":"N49","type":"신축","region":"경기 화성시","name":"슈팅스타","addr":"경기 화성시 봉담읍 와우로 23-23","roomType":"쓰리룸","price":29000,"dep":1000,"monthly":1.4,"taxSupport":false,"r":1500,"duplex":false,"feat":"4월중순 세입자 이사. 봉담 도시개발 인접. 신분당선 연장 호재","contacts":["010-7397-3270","010-5277-0924"]},{"id":"N50","type":"신축","region":"경기 포천시","name":"힐탑","addr":"경기 포천시 넘마을길 39","roomType":"쓰리룸","price":29900,"dep":0,"monthly":1.5,"taxSupport":false,"r":2500,"duplex":false,"feat":"전액대출가능, 7호선 연장호재, 1층 테라스, 전세대 루프탑테라스","contacts":["010-5099-5607","010-9823-0074"]},{"id":"N51","type":"신축","region":"경기 포천시","name":"퍼스트지","addr":"경기 포천시 어룡길 5","roomType":"쓰리룸","price":28500,"dep":2500,"monthly":1.3,"taxSupport":false,"r":2000,"duplex":false,"feat":"담보실입 2500~3000","contacts":["010-9478-3746","031-533-2425"]},{"id":"N52","type":"신축","region":"경기 포천시","name":"지유 팰리스 A동","addr":"경기 포천시 넘마을길 33","roomType":"쓰리룸","price":31900,"dep":0,"monthly":1.6,"taxSupport":false,"r":2000,"duplex":false,"feat":"루프탑, 7호선연장개통예정, 이마트 차량 3분","contacts":["010-3354-7933"]},{"id":"N53","type":"신축","region":"경기 포천시","name":"제이팰리스","addr":"경기 포천시 정자동1길 77-2","roomType":"쓰리룸","price":23900,"dep":1000,"monthly":1.1,"taxSupport":false,"r":1500,"duplex":false,"feat":"전용 84 담보 무입주","contacts":["010-6821-0130"]},{"id":"N54","type":"신축","region":"경기 포천시","name":"메종 드라르떼","addr":"경기 포천시 넘마을길 15","roomType":"쓰리룸","price":26800,"dep":0,"monthly":1.3,"taxSupport":false,"r":2000,"duplex":false,"feat":"","contacts":["010-6313-8496","010-5006-8233"]},{"id":"N55","type":"신축","region":"경기 안산시","name":"강남아트빌","addr":"경기 안산시 포천 넘마을길 41","roomType":"쓰리룸","price":30500,"dep":0,"monthly":1.5,"taxSupport":false,"r":2000,"duplex":false,"feat":"7호선확정, 이마트, 초등학교 도보3분, 시스템에어컨 4대","contacts":["010-2218-6289"]},{"id":"N56","type":"신축","region":"경기 파주시","name":"레이크원","addr":"경기 파주시 하우2길 80-4","roomType":"포룸+","price":44800,"dep":2000,"monthly":2.1,"taxSupport":false,"r":0,"duplex":true,"feat":"14개동 112세대, 가전 풀옵션, GTX-A 예정, 스타필드빌리지 2025.10 오픈","contacts":["010-7624-0806"]},{"id":"N57","type":"신축","region":"경기 파주시","name":"리벤시아","addr":"경기 파주시 하우고개길 236-15","roomType":"쓰리룸","price":39900,"dep":0,"monthly":2.0,"taxSupport":false,"r":0,"duplex":false,"feat":"잔여 202·301·302·401·402호, 운정역 1.6km / 야당역 1km / GTX-A","contacts":["010-4985-3891","010-5790-8014"]},{"id":"N58","type":"신축","region":"경기 파주시","name":"블리스32","addr":"경기 파주시 하우고개길 278-11","roomType":"쓰리룸","price":34900,"dep":2000,"monthly":1.6,"taxSupport":false,"r":2000,"duplex":false,"feat":"야당역 도보 15분, GTX-A, 서해선 운정 연장 예정, 숲세권, 천연 대리석 아일랜드식탁","contacts":["010-9061-0636"]},{"id":"N59","type":"신축","region":"경기 파주시","name":"아진포레스트","addr":"경기 파주시 하우3길 47-15","roomType":"쓰리룸","price":38900,"dep":6000,"monthly":1.6,"taxSupport":true,"r":3000,"duplex":false,"feat":"GTX-A 개통완료, 스타필드 도보권, 잔여 다수, 취득세O","contacts":["010-6844-0725"]},{"id":"N60","type":"신축","region":"경기 파주시","name":"운정삼성캐슬 12차","addr":"경기 파주시 하우고개길 332","roomType":"포룸+","price":54800,"dep":140300,"monthly":0.0,"taxSupport":false,"r":3000,"duplex":false,"feat":"잔여 1세대, 냉장고3대, 자꾸지(노천탕), 테라스데크, 운정역 1.1km, GTX-A","contacts":["010-7333-9111","010-4911-4565"]},{"id":"N61","type":"신축","region":"경기 파주시","name":"폴라시엘로","addr":"경기 파주시 송학1길 65-124","roomType":"쓰리룸","price":42900,"dep":5000,"monthly":1.9,"taxSupport":false,"r":3000,"duplex":true,"feat":"야당역 도보5분, 스타필드 도보5분, 15개동 114세대, 유럽정원, 복층 있음","contacts":["010-5395-6183"]},{"id":"N62","type":"신축","region":"경기 안산시","name":"갤러리아포레 2차","addr":"경기 안산시 단원구 경일길 6","roomType":"쓰리룸","price":26900,"dep":1700,"monthly":1.3,"taxSupport":false,"r":1500,"duplex":true,"feat":"내국인 1,700만/외국인 2,400만, 잔여 전 호수, 가전·가구 포함","contacts":["010-9392-2059"]},{"id":"N63","type":"신축","region":"경기 안산시","name":"예원빌","addr":"경기 안산시 단원구 지곡로1길 31","roomType":"쓰리룸","price":28900,"dep":3000,"monthly":1.3,"taxSupport":false,"r":2000,"duplex":true,"feat":"잔여 다수, 냉장고·세탁기·건조기·오븐, 외국인 동일","contacts":["010-9958-0473","031-408-2825"]},{"id":"N64","type":"신축","region":"경기 수원시","name":"구운센트로","addr":"경기 수원시 권선구 금호로247번길 19","roomType":"쓰리룸","price":39500,"dep":10000,"monthly":1.5,"taxSupport":false,"r":2000,"duplex":true,"feat":"잔여 501호 1세대, 즉시입주, 어려운 손님 환영","contacts":["010-2204-3260","010-4827-7155","010-8651-9655"]},{"id":"N65","type":"신축","region":"경기 수원시","name":"네오빌","addr":"경기 수원시 권선구 권선로580번길 13-4","roomType":"쓰리룸","price":21900,"dep":70,"monthly":1.1,"taxSupport":false,"r":1500,"duplex":false,"feat":"담보실입 70만원! 소득 보고 업 가능, 잔여 전 호수, 테라스 세대 있음","contacts":["010-3411-2211"]},{"id":"N66","type":"신축","region":"경기 수원시","name":"다인델루나","addr":"경기 수원시 권선구 경수대로309번길 6-19","roomType":"쓰리룸","price":32900,"dep":8000,"monthly":1.2,"taxSupport":false,"r":2000,"duplex":false,"feat":"왕테라스·테라스 혼합, 잔여 5세대, 수원터미널·NC백화점 5분","contacts":["010-2008-5100"]},{"id":"N67","type":"신축","region":"경기 수원시","name":"레베랑스","addr":"경기 수원시 권선구 정조로 457-5","roomType":"쓰리룸","price":32800,"dep":6000,"monthly":1.3,"taxSupport":false,"r":1500,"duplex":true,"feat":"잔여 다수, 복층 혼합","contacts":["010-7648-5588"]},{"id":"N68","type":"신축","region":"경기 수원시","name":"로잔빌","addr":"경기 수원시 권선구 세권로34번길 22","roomType":"쓰리룸","price":36400,"dep":0,"monthly":1.8,"taxSupport":false,"r":2000,"duplex":false,"feat":"무입주가능, 즉시입주, 어려운 손님 환영","contacts":["010-2204-3260","010-4827-7155","010-8651-9655"]},{"id":"N69","type":"신축","region":"경기 수원시","name":"바이올렛","addr":"경기 수원시 권선구 하탑로50번길 12","roomType":"쓰리룸","price":28500,"dep":1800,"monthly":1.3,"taxSupport":false,"r":1300,"duplex":true,"feat":"시스템에어컨·냉장고·슬라이딩도어, 발코니 확장","contacts":["010-5589-1908"]},{"id":"N70","type":"신축","region":"경기 수원시","name":"수팰리스","addr":"경기 수원시 권선구 구운로64번길 22","roomType":"쓰리룸","price":36000,"dep":0,"monthly":1.8,"taxSupport":false,"r":2000,"duplex":true,"feat":"대출 자체해결, 수원에서 제일 큰집, 대왕거실, 단독 외부 왕테라스","contacts":["010-6530-3351"]},{"id":"N71","type":"신축","region":"경기 수원시","name":"탑동 슈팅스타","addr":"경기 수원시 권선구 하탑로 62","roomType":"쓰리룸","price":30700,"dep":0,"monthly":1.5,"taxSupport":false,"r":1500,"duplex":false,"feat":"테라스 세대 있음, 시스템에어컨 4대, 냉장고·식기세척기 빌트인","contacts":["010-9993-7771","010-7128-3139"]},{"id":"N72","type":"신축","region":"경기 수원시","name":"아성리치빌 B동","addr":"경기 수원시 권선구 세권로 32-12","roomType":"쓰리룸","price":31500,"dep":6500,"monthly":1.3,"taxSupport":false,"r":800,"duplex":true,"feat":"잔여 501·502호 2세대, 수원역 도보 15분","contacts":["010-6300-7274"]},{"id":"N73","type":"신축","region":"경기 수원시","name":"아크빌","addr":"경기 수원시 권선구 세권로34번길 24","roomType":"쓰리룸","price":39000,"dep":9000,"monthly":1.5,"taxSupport":false,"r":2000,"duplex":false,"feat":"준공완료, 어려운 손님 환영, 즉시입주","contacts":["010-2204-3260","010-4827-7155","010-8651-9655"]},{"id":"N74","type":"신축","region":"경기 수원시","name":"어울림","addr":"경기 수원시 장안구 영화로 102","roomType":"쓰리룸","price":39000,"dep":10000,"monthly":1.5,"taxSupport":false,"r":2000,"duplex":false,"feat":"준공완료, 1개동 40세대, 시스템에어컨2, 할인 중","contacts":["010-3895-6023"]},{"id":"N75","type":"신축","region":"경기 수원시","name":"우정파크빌","addr":"경기 수원시 권선구 금호로185번길 9","roomType":"쓰리룸","price":21500,"dep":5000,"monthly":0.8,"taxSupport":false,"r":1500,"duplex":false,"feat":"서수원터미널·E마트 도보 5분, 구운역 개통 확정, 수원에서 가장 저렴","contacts":[]},{"id":"N76","type":"신축","region":"경기 수원시","name":"인정더헤이븐","addr":"경기 수원시 장안구 장안로30번길 27","roomType":"쓰리룸","price":27200,"dep":5000,"monthly":1.1,"taxSupport":true,"r":2000,"duplex":false,"feat":"무입주 상담가능, 외국인 동일, 어려운 손님 환영, 영화동 규제지역 주의","contacts":["010-8852-0405","010-4827-7155","010-8651-9655"]},{"id":"N77","type":"신축","region":"경기 수원시","name":"창민주택","addr":"경기 수원시 권선구 탑동로57번길 63","roomType":"쓰리룸","price":29800,"dep":3000,"monthly":1.3,"taxSupport":false,"r":1000,"duplex":true,"feat":"회사채 5천 쓰면 담보실입 3천까지","contacts":["010-4672-2300"]},{"id":"N78","type":"신축","region":"서울 동대문구","name":"르시엘","addr":"서울 동대문구 장한로12길 66","roomType":"쓰리룸","price":56500,"dep":20000,"monthly":1.8,"taxSupport":false,"r":2000,"duplex":false,"feat":"초·중 1분거리, 잔여 다수","contacts":["010-8895-4033","010-5517-3647"]},{"id":"N79","type":"신축","region":"서울 금천구","name":"리베로","addr":"서울 금천구 독산로56길 18-13","roomType":"쓰리룸","price":34500,"dep":0,"monthly":1.7,"taxSupport":false,"r":0,"duplex":false,"feat":"신안산선 26년 개통 예정, 잔여 7세대","contacts":[]},{"id":"N80","type":"신축","region":"서울 금천구","name":"벨리지움 (OP)","addr":"서울 금천구 남부순환로 1268-5","roomType":"투룸","price":29400,"dep":0,"monthly":1.5,"taxSupport":true,"r":0,"duplex":false,"feat":"전세 27,900만, 전세보증보험 100%, 가디역·남구로역·구디역 도보","contacts":["010-7335-5857","010-5479-8787"]},{"id":"N81","type":"신축","region":"서울 강북구","name":"세인트캐슬","addr":"서울 강북구 삼양로77길 28-11","roomType":"투룸","price":25500,"dep":0,"monthly":1.3,"taxSupport":true,"r":1500,"duplex":false,"feat":"삼양역 5분, 강북구청 재개발 검토, 에어컨 기본","contacts":[]},{"id":"N82","type":"신축","region":"서울","name":"센트필드","addr":"서울 양천구 남부순환로 572","roomType":"투룸","price":23000,"dep":0,"monthly":1.2,"taxSupport":true,"r":1000,"duplex":false,"feat":"오피스텔 대출 70%, 서부트럭터미널 개발호재 착공확정","contacts":[]},{"id":"N83","type":"신축","region":"경기 오산시","name":"엘리시아 2차","addr":"경기 오산시 오산로368번길 23","roomType":"쓰리룸","price":26000,"dep":4000,"monthly":1.1,"taxSupport":false,"r":1300,"duplex":false,"feat":"잔여 202·302·403, 오산대역 홈플러스 5분, 개인창고, 시스템에어컨","contacts":["010-7334-9705"]},{"id":"N84","type":"신축","region":"경기 고양시","name":"퍼스트캐슬","addr":"경기 고양시 일산서구 가좌4로 12-20","roomType":"쓰리룸","price":30500,"dep":1000,"monthly":1.5,"taxSupport":true,"r":2000,"duplex":true,"feat":"시스템에어컨 3대·식기세척기·광파오븐렌지, 복층 있음","contacts":["010-5615-8020","010-8697-1238"]},{"id":"N85","type":"신축","region":"경기 김포시","name":"프리하임 더 시티","addr":"경기 김포시 양촌읍 양곡1로37번길 9","roomType":"쓰리룸","price":19900,"dep":0,"monthly":1.0,"taxSupport":true,"r":0,"duplex":true,"feat":"전액대출, 김포골드라인 더블역세권, 풀옵션","contacts":["010-2324-1949","010-5469-4290","010-4614-2931"]},{"id":"N86","type":"신축","region":"서울 은평구","name":"해들목휴먼빌","addr":"서울 은평구 갈현로1길 6-32","roomType":"쓰리룸","price":46000,"dep":0,"monthly":2.3,"taxSupport":true,"r":0,"duplex":false,"feat":"6호선 응암역 도보 10분, 시스템에어컨·전열교환기·냉장고","contacts":["010-8610-1177","010-8210-7555"]},{"id":"N87","type":"신축","region":"경기 광주시","name":"라임하우스","addr":"경기 광주시 모개미길 63-23","roomType":"쓰리룸","price":32000,"dep":6000,"monthly":1.3,"taxSupport":false,"r":1000,"duplex":true,"feat":"복층 있음, 테라스 세대 별도","contacts":["010-4194-4004"]},{"id":"N88","type":"신축","region":"경기 광주시","name":"BS 에비뉴","addr":"경기 광주시 이배재로 338-6","roomType":"쓰리룸","price":45000,"dep":1600,"monthly":2.2,"taxSupport":true,"r":1500,"duplex":true,"feat":"광주시청 개발 확정, 성남·분당 자차 10분, 풀옵션 IOT","contacts":["010-6235-6914"]},{"id":"N89","type":"신축","region":"경기 광주시","name":"송정동 더라임","addr":"경기 광주시 경안천로 77-11","roomType":"쓰리룸","price":26800,"dep":0,"monthly":1.3,"taxSupport":false,"r":1000,"duplex":true,"feat":"전액대출(DSR초과도 해결), 재직 3개월부터, 소득없어도 가능","contacts":["010-5499-2225"]},{"id":"N90","type":"신축","region":"경기 광주시","name":"초월 다이브씨티","addr":"경기 광주시 초월읍 산이리 166-21","roomType":"쓰리룸","price":31900,"dep":1000,"monthly":1.5,"taxSupport":false,"r":1000,"duplex":true,"feat":"무입주 가능, 복층 추가안내 가능","contacts":["010-7766-9889"]},{"id":"N91","type":"신축","region":"경기 광주시","name":"백산 자이안","addr":"경기 광주시 초월읍 경충대로963번길 11-99","roomType":"쓰리룸","price":27500,"dep":3000,"monthly":1.2,"taxSupport":false,"r":1500,"duplex":true,"feat":"일반 27,500 / 테라스 27,500~32,000 / 복층 35,500","contacts":["010-3657-1899"]},{"id":"N92","type":"신축","region":"경기 광주시","name":"스카이힐","addr":"경기 광주시 초월읍 산이길 64-57","roomType":"쓰리룸","price":32500,"dep":4700,"monthly":1.4,"taxSupport":false,"r":1000,"duplex":true,"feat":"시스템에어컨 4대·냉장고·김치냉장고·광파오븐·식기세척기·IOT","contacts":["010-5326-4604"]},{"id":"N93","type":"신축","region":"경기 부천시","name":"드림파크","addr":"경기 부천시 소사구 부광로29번길 31-8","roomType":"쓰리룸","price":13000,"dep":3000,"monthly":0.5,"taxSupport":false,"r":2000,"duplex":true,"feat":"1호선 역곡역 도보 5분, 정남향, 테라스세대, 복층+테라스 혼합","contacts":["010-2104-9982","010-5823-2255"]},{"id":"N94","type":"신축","region":"경기 부천시","name":"라비앙힐스 아파트","addr":"경기 부천시 소사구 안곡로68번길 7","roomType":"쓰리룸","price":37500,"dep":10000,"monthly":1.4,"taxSupport":false,"r":1500,"duplex":false,"feat":"정남향, 인덕션·강화마루, 더블무인정·전세·매매 가능","contacts":["010-4454-5425"]},{"id":"N95","type":"신축","region":"경기 부천시","name":"정안레드빌","addr":"경기 부천시 소사구 안곡로49번길 6","roomType":"쓰리룸","price":28000,"dep":0,"monthly":1.4,"taxSupport":true,"r":0,"duplex":true,"feat":"무주택 70%/생초 80%, 신용대출 추가 가능, 복층","contacts":["010-2556-5393"]},{"id":"N96","type":"신축","region":"경기 부천시","name":"느보하임 아파트","addr":"경기 부천시 소사구 심곡로 36","roomType":"쓰리룸","price":34500,"dep":0,"monthly":1.7,"taxSupport":true,"r":1000,"duplex":false,"feat":"출산장려금 지원(자녀당 최소1억~7억) 또는 취득세 100% 중 택일","contacts":["010-7613-1469"]},{"id":"N97","type":"신축","region":"경기 부천시","name":"맘에그린","addr":"경기 부천시 오정구 삼작로302번길 41-8","roomType":"쓰리룸","price":34900,"dep":7000,"monthly":1.4,"taxSupport":true,"r":2000,"duplex":true,"feat":"도당산 장미공원 1분, 여월홈플러스·부천북부도서관, 학군 좋음","contacts":["010-8450-7494"]},{"id":"N98","type":"신축","region":"경기 부천시","name":"메이채포레","addr":"경기 부천시 소사구 성주로 74-8","roomType":"쓰리룸","price":27100,"dep":5000,"monthly":1.1,"taxSupport":false,"r":0,"duplex":false,"feat":"5월 준공예정, 삼성 가전, 1호선 중동역세권","contacts":["010-3381-3973","010-8306-4673","010-3824-9104"]},{"id":"N99","type":"신축","region":"경기 부천시","name":"우박아우름 아파트","addr":"경기 부천시 오정구 삼작로352번길 17","roomType":"쓰리룸","price":49000,"dep":6000,"monthly":2.2,"taxSupport":true,"r":2000,"duplex":false,"feat":"GTX-B 부천종합운동장역 확정, 강남 20분, 시스템에어컨 4대·풀옵션","contacts":["010-5045-8966"]},{"id":"N100","type":"신축","region":"경기 부천시","name":"테라탑팰리스 III APT","addr":"경기 부천시 오정구 삼작로339번길 9","roomType":"쓰리룸","price":49700,"dep":0,"monthly":2.5,"taxSupport":true,"r":0,"duplex":false,"feat":"정찰제 분양, 원종역 도보 7분, 시스템에어컨·드레스룸·파우더룸","contacts":["010-7177-0343"]},{"id":"N101","type":"신축","region":"경기 부천시","name":"세븐하임","addr":"경기 부천시 원미구 수도로190번길 16-6","roomType":"쓰리룸","price":36900,"dep":0,"monthly":1.8,"taxSupport":false,"r":2000,"duplex":true,"feat":"장미수목원 5분, 학군 좋음, 복층 있음","contacts":["010-6664-5523"]},{"id":"N102","type":"신축","region":"경기 부천시","name":"한솔캐슬","addr":"경기 부천시 원미구 삼작로292번길 48","roomType":"쓰리룸","price":33900,"dep":0,"monthly":1.7,"taxSupport":false,"r":2000,"duplex":false,"feat":"시스템에어컨·엘리베이터·무인택배함, 학군, 장미공원 1분","contacts":["010-6664-5523"]},{"id":"N103","type":"신축","region":"경기 부천시","name":"광백드림빌 1차","addr":"경기 부천시 원미구 부일로517번길 42","roomType":"쓰리룸","price":31800,"dep":5000,"monthly":1.3,"taxSupport":true,"r":1500,"duplex":false,"feat":"오피스텔, 부천역·CGV·롯데시네마·카톨릭성모병원","contacts":["010-7589-6438"]},{"id":"N104","type":"신축","region":"경기 부천시","name":"명성 카렌시아","addr":"경기 부천시 오정구 수도로 191","roomType":"쓰리룸","price":44900,"dep":6000,"monthly":1.9,"taxSupport":false,"r":2000,"duplex":false,"feat":"왕테라스 혼합, 생애최초 80%","contacts":["010-5678-3328"]},{"id":"N105","type":"신축","region":"경기 부천시","name":"성도리치빌 7차","addr":"경기 부천시 원미구 조마루로372번길 10","roomType":"쓰리룸","price":34000,"dep":4000,"monthly":1.5,"taxSupport":false,"r":2000,"duplex":false,"feat":"감정가 70%+신용대출, 명문학군 300m, 7호선 순의역 7분","contacts":["010-8758-0571"]},{"id":"N106","type":"신축","region":"경기 부천시","name":"소사본동 시그니빌","addr":"경기 부천시 소사구 소삼로30번길 41","roomType":"쓰리룸","price":35000,"dep":0,"monthly":1.8,"taxSupport":true,"r":0,"duplex":false,"feat":"주택 70%/생초 80%, 보금자리대출 최대 3억 4.5%, 소사역 도보 8분","contacts":["010-9133-3205"]},{"id":"N107","type":"신축","region":"경기 부천시","name":"엠타워 디루체","addr":"경기 부천시 소사구 심곡로10번길 68","roomType":"쓰리룸","price":35900,"dep":5000,"monthly":1.5,"taxSupport":true,"r":0,"duplex":false,"feat":"95세대 대단지, 하이엔드 인테리어, 삼성 가전 풀세트","contacts":["010-6632-8825","010-2210-3114"]},{"id":"N108","type":"신축","region":"경기 부천시","name":"정현위브로 APT","addr":"경기 부천시 오정구 석천로356번길 5","roomType":"쓰리룸","price":49900,"dep":15000,"monthly":1.7,"taxSupport":true,"r":2500,"duplex":false,"feat":"은행융자 4억~4억6천, 롱테라스·베란다2개, 시스템에어컨","contacts":["010-2009-8811","010-5265-9773"]},{"id":"N109","type":"신축","region":"경기 부천시","name":"휴카운티 아파트","addr":"경기 부천시 오정구 삼작로 62","roomType":"쓰리룸","price":47500,"dep":15000,"monthly":1.6,"taxSupport":false,"r":2000,"duplex":true,"feat":"6개동 152세대, 통베란다, 알파룸, 시스템에어컨·식기세척기","contacts":["010-9418-1150"]},{"id":"O0","type":"구옥","region":"인천 미추홀구","name":"하늘빌2차","addr":"인천 미추홀구 도화동 440-7","roomType":"방3화2","price":14800,"dep":"권7:3","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":false,"year":"11년식","contacts":[]},{"id":"O1","type":"구옥","region":"인천 미추홀구","name":"골드프라임","addr":"인천 미추홀구 도화동 479","roomType":"방3화2","price":17500,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"뷰","vacant":false,"year":"16년식","contacts":[]},{"id":"O2","type":"구옥","region":"인천 미추홀구","name":"남송개슬","addr":"인천 미추홀구 도화동 489-2","roomType":"방3화2","price":13800,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":true,"year":"08년식","contacts":[]},{"id":"O3","type":"구옥","region":"인천 미추홀구","name":"가야빌라","addr":"인천 미추홀구 도화동 507-58","roomType":"방3화2","price":8000,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"금액인하","vacant":true,"year":"93년식","contacts":[]},{"id":"O4","type":"구옥","region":"인천 미추홀구","name":"벨라지오","addr":"인천 미추홀구 도화동 440-3","roomType":"방3화1","price":15000,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":true,"year":"12년식","contacts":[]},{"id":"O5","type":"구옥","region":"인천 미추홀구","name":"BS웰하우스","addr":"인천 미추홀구 도화동 501-3","roomType":"방3화2","price":15700,"dep":"권9:1","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":true,"year":"14년식","contacts":[]},{"id":"O6","type":"구옥","region":"인천 미추홀구","name":"청담개슬","addr":"인천 미추홀구 도화동 641-15","roomType":"방3화2","price":20800,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":false,"year":"19년식","contacts":[]},{"id":"O7","type":"구옥","region":"인천 미추홀구","name":"두신빌리지","addr":"인천 미추홀구 도화동 641-54","roomType":"방3화1","price":9000,"dep":"권7:3","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":true,"year":"12년식","contacts":[]},{"id":"O8","type":"구옥","region":"인천 미추홀구","name":"롯데맨션","addr":"인천 미추홀구 도화동 83-9","roomType":"방3화2","price":14000,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"보류","vacant":false,"year":"98년식","contacts":[]},{"id":"O9","type":"구옥","region":"인천 미추홀구","name":"문학트리플타운","addr":"인천 미추홀구 문학동 102-1","roomType":"방3화2","price":25500,"dep":"권7:3","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":false,"year":"21년식","contacts":[]},{"id":"O10","type":"구옥","region":"인천 미추홀구","name":"다다하이빌","addr":"인천 미추홀구 문학동 153","roomType":"방3화1","price":6500,"dep":"권7:3","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"저렴한집","vacant":false,"year":"03년식","contacts":[]},{"id":"O11","type":"구옥","region":"인천 미추홀구","name":"명승드림빌","addr":"인천 미추홀구 문학동 329-9","roomType":"방2화1","price":12000,"dep":"권7:3","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"풀리모델링 1인거주","vacant":false,"year":"03년식","contacts":[]},{"id":"O12","type":"구옥","region":"인천 미추홀구","name":"전원아트빌","addr":"인천 미추홀구 문학동 361-2","roomType":"방3화2","price":12000,"dep":"권7:3","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":false,"year":"01년식","contacts":[]},{"id":"O13","type":"구옥","region":"인천 미추홀구","name":"캐슬베리","addr":"인천 미추홀구 문학동 364-1","roomType":"방3화1","price":14000,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":false,"year":"16년식","contacts":[]},{"id":"O14","type":"구옥","region":"인천 미추홀구","name":"성진고급빌라","addr":"인천 미추홀구 문학동 371-7","roomType":"방3화1","price":16100,"dep":"권7:3","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":false,"year":"97년식","contacts":[]},{"id":"O15","type":"구옥","region":"인천 미추홀구","name":"대영가든빌라","addr":"인천 미추홀구 문학동 383-2","roomType":"방3화2","price":7500,"dep":"권7:3","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"저렴","vacant":true,"year":"01년식","contacts":[]},{"id":"O16","type":"구옥","region":"인천 미추홀구","name":"대건퀸스빌","addr":"인천 미추홀구 문학동 401-6","roomType":"방3화1","price":7500,"dep":"권7:3","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"저렴","vacant":true,"year":"01년식","contacts":[]},{"id":"O17","type":"구옥","region":"인천 미추홀구","name":"밀레니엄캐슬","addr":"인천 미추홀구 숭의동 3-40","roomType":"방3화1","price":14000,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":false,"year":"13년식","contacts":[]},{"id":"O18","type":"구옥","region":"인천 미추홀구","name":"희성베스트빌","addr":"인천 미추홀구 숭의동 7-186","roomType":"방3화2","price":10500,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":true,"year":"11년식","contacts":[]},{"id":"O19","type":"구옥","region":"인천 미추홀구","name":"더블","addr":"인천 미추홀구 숭의동 76-12","roomType":"방3화2","price":25000,"dep":"권9:1","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":false,"year":"19년식","contacts":[]},{"id":"O20","type":"구옥","region":"인천 미추홀구","name":"센트럴뷰","addr":"인천 미추홀구 숭의동 303-29","roomType":"방3화2","price":17000,"dep":"권7:3","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":false,"year":"17년식","contacts":[]},{"id":"O21","type":"구옥","region":"인천 미추홀구","name":"진주빌라","addr":"인천 미추홀구 숭의동 4-8","roomType":"방2화1","price":5000,"dep":"권6:4","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"저렴","vacant":true,"year":"90년식","contacts":[]},{"id":"O22","type":"구옥","region":"인천 미추홀구","name":"상상카운티","addr":"인천 미추홀구 용현동 44-11","roomType":"방3화1","price":12000,"dep":"권7:3","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"자주식주차","vacant":true,"year":"03년식","contacts":[]},{"id":"O23","type":"구옥","region":"인천 미추홀구","name":"GGI","addr":"인천 미추홀구 용현동 536-7","roomType":"방3화2","price":15500,"dep":"R10","monthly":0,"taxSupport":false,"r":1000,"duplex":false,"feat":"옵션초대박 엘베OK","vacant":true,"year":"15년식","contacts":[]},{"id":"O24","type":"구옥","region":"인천 미추홀구","name":"밀레니엄","addr":"인천 미추홀구 주안동 965-1","roomType":"방3화2","price":17500,"dep":"권9:1","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":false,"year":"16년식","contacts":[]},{"id":"O25","type":"구옥","region":"인천 미추홀구","name":"호산빌라","addr":"인천 미추홀구 관교동 316-6","roomType":"방3화1","price":6500,"dep":"R5","monthly":0,"taxSupport":false,"r":500,"duplex":false,"feat":"인천터미널역 도보10분","vacant":false,"year":"91년식","contacts":[]},{"id":"O26","type":"구옥","region":"인천 미추홀구","name":"티오피 시그니처","addr":"인천 미추홀구 도화동 545-14","roomType":"방3화2","price":21000,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"남향뷰","vacant":false,"year":"21년식","contacts":[]},{"id":"O27","type":"구옥","region":"인천 미추홀구","name":"더프레스티움","addr":"인천 미추홀구 도화동 642-17","roomType":"방3화2","price":28000,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"뷰","vacant":false,"year":"20년식","contacts":[]},{"id":"O28","type":"구옥","region":"인천 미추홀구","name":"작품","addr":"인천 미추홀구 도화동 391-9","roomType":"방3화2","price":27500,"dep":"권7:3","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":true,"year":"21년식","contacts":[]},{"id":"O29","type":"구옥","region":"인천 미추홀구","name":"휴프라임","addr":"인천 미추홀구 숭의동 303-1","roomType":"방3화2","price":23000,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":false,"year":"18년식","contacts":[]},{"id":"O30","type":"구옥","region":"인천 미추홀구","name":"엑슬루타워","addr":"인천 미추홀구 용현동 659","roomType":"방3화2","price":25000,"dep":"R15","monthly":0,"taxSupport":false,"r":1500,"duplex":false,"feat":"240 R10/250 R15","vacant":true,"year":"11년식","contacts":[]},{"id":"O31","type":"구옥","region":"인천 미추홀구","name":"편한자이캐슬","addr":"인천 미추홀구 주안동 177-9","roomType":"방3화2","price":16000,"dep":"권7:3","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"리모델링지원","vacant":false,"year":"18년식","contacts":[]},{"id":"O32","type":"구옥","region":"인천 미추홀구","name":"트인자리애","addr":"인천 미추홀구 주안동 75-8","roomType":"방2화1","price":9800,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"1억이하투룸 가성비최고","vacant":false,"year":"13년식","contacts":[]},{"id":"O33","type":"구옥","region":"인천 미추홀구","name":"더젠시티","addr":"인천 미추홀구 도화동 437-4","roomType":"방3화2","price":17500,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":false,"year":"15년식","contacts":[]},{"id":"O34","type":"구옥","region":"인천 미추홀구","name":"연주프라임","addr":"인천 미추홀구 도화동 442-4","roomType":"방3화2","price":15000,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":true,"year":"15년식","contacts":[]},{"id":"O35","type":"구옥","region":"인천 미추홀구","name":"삼성캐슬","addr":"인천 미추홀구 주안동 220-13","roomType":"방3화2","price":20000,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"뷰","vacant":true,"year":"16년식","contacts":[]},{"id":"O36","type":"구옥","region":"인천 미추홀구","name":"이츠아파트","addr":"인천 미추홀구 주안동 50-1","roomType":"방3화2","price":18500,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"박지교세/입주청소지원","vacant":false,"year":"15년식","contacts":[]},{"id":"O37","type":"구옥","region":"인천 미추홀구","name":"청도스카이뷰","addr":"인천 미추홀구 주안동 980-6","roomType":"방3화1","price":18000,"dep":"R5","monthly":0,"taxSupport":false,"r":500,"duplex":false,"feat":"석암초 3분","vacant":false,"year":"04년식","contacts":[]},{"id":"O38","type":"구옥","region":"인천 미추홀구","name":"더미추홀퍼스트","addr":"인천 미추홀구 숭의동 121-7","roomType":"방3화2","price":26500,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":false,"year":"20년식","contacts":[]},{"id":"O39","type":"구옥","region":"인천 미추홀구","name":"한우리","addr":"인천 미추홀구 숭의동 1-10","roomType":"방3화1","price":16500,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":false,"year":"15년식","contacts":[]},{"id":"O40","type":"구옥","region":"서울 강북구","name":"삼각산빌리지","addr":"서울 강북구 미아동 791-3286","roomType":"방3화1","price":17000,"dep":"권9:1","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"재개발확정","vacant":false,"year":"08년식","contacts":[]},{"id":"O41","type":"구옥","region":"서울 강서구","name":"덕용팰리스","addr":"서울 강서구 화곡동 360-2","roomType":"방2화1","price":21000,"dep":"권7:3","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":true,"year":"19년식","contacts":[]},{"id":"O42","type":"구옥","region":"서울 구로구","name":"현대그린빌라","addr":"서울 구로구 궁동 278-9","roomType":"방3화1","price":21000,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":true,"year":"94년식","contacts":[]},{"id":"O43","type":"구옥","region":"경기 김포시","name":"더파라다이스힐","addr":"경기 김포시 풍무동 561-7","roomType":"방3화2","price":20000,"dep":"R20","monthly":0,"taxSupport":false,"r":2000,"duplex":false,"feat":"단지형준신축 자주식","vacant":false,"year":"19년식","contacts":[]},{"id":"O44","type":"구옥","region":"경기 안산시","name":"파인캐슬","addr":"경기 안산시 고잔동 123-11","roomType":"방3화1","price":18500,"dep":"R7","monthly":0,"taxSupport":false,"r":700,"duplex":false,"feat":"","vacant":true,"year":"15년식","contacts":[]},{"id":"O45","type":"구옥","region":"경기 안산시","name":"크리스탈타운","addr":"경기 안산시 본오동 1136-5","roomType":"방3화2","price":25500,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"개인창고","vacant":false,"year":"15년식","contacts":[]},{"id":"O46","type":"구옥","region":"경기 안산시","name":"노블시티","addr":"경기 안산시 선부동 1049-1","roomType":"방3화1","price":27500,"dep":"권9:1","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"복층+테라스2","vacant":false,"year":"22년식","contacts":[]},{"id":"O47","type":"구옥","region":"경기 안양시","name":"까사리움","addr":"경기 안양시 만안구 627-156","roomType":"방2화1","price":17000,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":true,"year":"17년식","contacts":[]},{"id":"O48","type":"구옥","region":"경기 파주시","name":"두보아파트2차","addr":"경기 파주시 금촌동 234-20","roomType":"방3화2","price":16500,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"5월말공실","vacant":false,"year":"96년식","contacts":[]},{"id":"O49","type":"구옥","region":"경기 수원시","name":"경동아파트","addr":"경기 수원시 조원동 739-12","roomType":"방3화1","price":12500,"dep":"권8:2","monthly":0,"taxSupport":false,"r":0,"duplex":false,"feat":"","vacant":true,"year":"90년식","contacts":[]},{"id":"O50","type":"구옥","region":"인천 남동구","name":"하이네스","addr":"인천 남동구 간석동 106-10","roomType":"방3화2","price":19000,"dep":"R10","monthly":0,"taxSupport":false,"r":1000,"duplex":false,"feat":"더블역세권 강력추천","vacant":false,"year":"17년식","contacts":[]},{"id":"O51","type":"구옥","region":"인천 남동구","name":"룩소르6차","addr":"인천 남동구 구월동 1129-8","roomType":"방3화2","price":17000,"dep":"R10","monthly":0,"taxSupport":false,"r":1000,"duplex":false,"feat":"예술회관 5분 뷰","vacant":false,"year":"16년식","contacts":[]},{"id":"O52","type":"구옥","region":"경기 부천시","name":"위더스타운","addr":"경기 부천시 심정동 180-38","roomType":"방3화2","price":18000,"dep":"R5","monthly":0,"taxSupport":false,"r":500,"duplex":false,"feat":"백운역 도보3분 뷰","vacant":false,"year":"17년식","contacts":[]},{"id":"O53","type":"구옥","region":"경기 부천시","name":"대성쉐르빌","addr":"경기 부천시 고강동 364-5","roomType":"방3화2","price":20000,"dep":"R8","monthly":0,"taxSupport":false,"r":800,"duplex":false,"feat":"리모델링 공중","vacant":true,"year":"16년식","contacts":[]}];
+
+// ════════════════════════════════════
+// CLIENT STATE
+// ════════════════════════════════════
+function loadClients(){
+  const def = [
+    {id:'c1',rank:1,rc:'r1',name:'도화동 손님',phone:'010-6691-1257',region:'인천 미추홀구·도화동',status:'대기',
+      tags:[{t:'🔥 5월 이사 확정',c:'tr'},{t:'즉시 투어',c:'tr'},{t:'문의 3.3',c:'tgy'}],
+      cond:{이사시기:'5월 확정',희망지역:'도화동/중구/서구',예산:'2억 중반',기대출:'4,600만원',신용:'미확인',무입주:'확인필요'},
+      loan:'기대출 4,600 → <b>담보대출 위주</b>. 실입주금 0 매물 우선. 골드파크 무입주+복층 최적.',
+      props:[
+        {propId:'N20',n:1,match:'무입주+복층'},
+        {propId:'O2',n:2,match:'도화동직접'},
+        {propId:'N13',n:3,match:'저실입 대안'}
+      ],
+      notes:'',memos:[]},
+    {id:'c2',rank:2,rc:'r2',name:'파주 운정 손님',phone:'010-7135-0103',region:'경기 파주시·운정 야당동',status:'대기',
+      tags:[{t:'KCB 877 / NICE 967',c:'tg'},{t:'기대출 없음',c:'tg'},{t:'문의 2.7',c:'tgy'}],
+      cond:{이사시기:'미정',희망지역:'운정·야당동',예산:'3억↑',기대출:'없음',신용:'KCB 877 / NICE 967',무입주:'불필요'},
+      loan:'신용 최상 + 기대출 없음 → <b>1금융 우대금리</b>. GTX-A 호재. 월납입 150만원 맞추려면 3.3~3.5억.',
+      props:[
+        {propId:'N61',n:1,match:'역세권+복층'},
+        {propId:'N56',n:2,match:'4룸+GTX'},
+        {propId:'N59',n:3,match:'GTX+취득세'}
+      ],
+      notes:'',memos:[]},
+    {id:'c3',rank:3,rc:'r3',name:'별내·노원 손님',phone:'010-9078-7772',region:'별내동·상계·중계·노원',status:'대기',
+      tags:[{t:'무입주 원함',c:'to'},{t:'6월 이사',c:'tb'},{t:'폴라시엘로 관심',c:'tb'}],
+      cond:{이사시기:'6월',희망지역:'별내/상계/중계',예산:'4억↓',기대출:'미확인',신용:'미확인',무입주:'원함'},
+      loan:'무입주 최우선. 생애최초 80% LTV 시 실입주금 크게 감소. 퍼스트캐슬 담보실입 1천만 최적.',
+      props:[
+        {propId:'N84',n:1,match:'저실입+복층'},
+        {propId:'N61',n:2,match:'손님관심'},
+        {propId:'N85',n:3,match:'전액대출'}
+      ],
+      notes:'',memos:[]},
+    {id:'c4',rank:4,rc:'r4',name:'인천·부천 손님',phone:'010-6650-7858',region:'인천 주안·부평',status:'대기',
+      tags:[{t:'무입주 원함',c:'to'},{t:'외국인 동행 미팅완료',c:'tb'},{t:'영상 보내기 약속',c:'tr'}],
+      cond:{이사시기:'미정',희망지역:'인천 주안·부평',예산:'3억 후반',기대출:'미확인',신용:'미확인',무입주:'원함'},
+      loan:'외국인 실장 동행 → <b>외국인 동일조건</b> 매물 필수. 솔리움 외국인OK + 취득세O 최적.',
+      props:[
+        {propId:'N28',n:1,match:'외국인OK'},
+        {propId:'N20',n:2,match:'무입주+복층'},
+        {propId:'N30',n:3,match:'GTX-D호재'}
+      ],
+      notes:'',memos:[]},
+    {id:'c5',rank:5,rc:'r5',name:'시흥·안산 손님',phone:'010-8109-5115',region:'경기 시흥·안산',status:'대기',
+      tags:[{t:'테라스 원함',c:'to'},{t:'6월 보증금 회수',c:'tb'},{t:'저신용·기대출',c:'tr'}],
+      cond:{이사시기:'6월',희망지역:'시흥·안산',예산:'3억 초반',기대출:'있음',신용:'낮음',무입주:'검토필요'},
+      loan:'저신용 → <b>2금융 병행</b> or 담보 위주. 갤러리아포레2차 내국인 1,700만 최적. 신용 컨설팅 병행.',
+      props:[
+        {propId:'N62',n:1,match:'안산 저실입'},
+        {propId:'O46',n:2,match:'테라스확실'},
+        {propId:'N63',n:3,match:'풀옵션'}
+      ],
+      notes:'',memos:[]},
+    {id:'c6',rank:6,rc:'r6',name:'서울 손님',phone:'010-2930-8654',region:'서울 전역 (3식구)',status:'대기',
+      tags:[{t:'신용 800~900',c:'tg'},{t:'4억 이하',c:'tb'},{t:'방3화2',c:'tgy'}],
+      cond:{이사시기:'미정',희망지역:'서울',예산:'4억↓',기대출:'없음',신용:'800~900 양호',무입주:'불필요'},
+      loan:'신용 양호 → <b>1금융 충분</b>. 벨리지움 전세보증보험 100% 안전성 강조.',
+      props:[
+        {propId:'N80',n:1,match:'전액+보험'},
+        {propId:'N81',n:2,match:'재개발호재'},
+        {propId:'N79',n:3,match:'신안산선'}
+      ],
+      notes:'',memos:[]},
+    {id:'c7',rank:7,rc:'r7',name:'평택 손님',phone:'010-9302-1218',region:'평택·수원·오산',status:'대기',
+      tags:[{t:'무입주 원함',c:'to'},{t:'신용 720~780',c:'tb'},{t:'기대출 2,300만',c:'tgy'}],
+      cond:{이사시기:'미정',희망지역:'평택 우선',예산:'2억대',기대출:'2,300만원',신용:'KCB 720~780',무입주:'원함'},
+      loan:'KCB 720~780 → <b>1금융 조건 빡빡</b>. 네오빌 담보실입 <b>70만원</b> = 이 손님 최적 매물.',
+      props:[
+        {propId:'N65',n:1,match:'실입주금 70만'},
+        {propId:'N49',n:2,match:'신분당선호재'},
+        {propId:'N76',n:3,match:'무입주가능'}
+      ],
+      notes:'',memos:[]},
+    {id:'c8',rank:8,rc:'r8',name:'구리 손님',phone:'010-8861-3215',region:'구리·서울',status:'대기',
+      tags:[{t:'8~9월 이사',c:'tb'},{t:'대표 급여조정가능',c:'tg'},{t:'월500신고',c:'tgy'}],
+      cond:{이사시기:'8~9월',희망지역:'구리·서울',예산:'4억',기대출:'없음',신용:'미확인',무입주:'불필요'},
+      loan:'사업자 대표 → 급여 조정 가능. <b>소득 최적화</b> 후 1금융 접근. 사업자 대출 병행 검토.',
+      props:[
+        {propId:'N81',n:1,match:'서울+재개발'},
+        {propId:'N80',n:2,match:'서울전액'},
+        {propId:'N84',n:3,match:'복층+취득세'}
+      ],
+      notes:'',memos:[]},
+    {id:'c9',rank:9,rc:'r9',name:'파주 복층테라스',phone:'010-2492-4735',region:'경기 파주',status:'대기',
+      tags:[{t:'사업자 있음',c:'tp'},{t:'자금 여유',c:'tg'},{t:'문의 2.23',c:'tgy'}],
+      cond:{이사시기:'미정',희망지역:'파주',예산:'5억+',기대출:'없음',신용:'미확인',무입주:'불필요'},
+      loan:'사업자 대출 → <b>개인 DSR 우회</b>. 파주 고급 복층 물량 희소. 희소성 클로징.',
+      props:[
+        {propId:'N61',n:1,match:'복층+테라스'},
+        {propId:'N56',n:2,match:'4룸+GTX'},
+        {propId:'N60',n:3,match:'노천탕·럭셔리'}
+      ],
+      notes:'',memos:[]}
+  ];
+  const saved = localStorage.getItem('dh_clients');
+  return saved ? JSON.parse(saved) : def;
+}
+let CLIENTS = loadClients();
+function saveClients(){ localStorage.setItem('dh_clients', JSON.stringify(CLIENTS)); }
+
+// ════════════════════════════════════
+// PROP LOOKUP
+// ════════════════════════════════════
+const PROP_MAP = {};
+ALL_PROPS.forEach(p => PROP_MAP[p.id] = p);
+function getProp(id){ return PROP_MAP[id] || null; }
+function depStr(p){ if(p.type==='구옥') return p.dep; return p.dep===0?'전액대출':`${(p.dep).toLocaleString()}만`; }
+
+// ════════════════════════════════════
+// SIDEBAR STATS
+// ════════════════════════════════════
+function updateStats(){
+  const el = document.getElementById('sbStats');
+  const statuses = CLIENTS.reduce((a,c)=>{a[c.status]=(a[c.status]||0)+1;return a;},{});
+  el.innerHTML = `
+    <div class="ss"><div class="ss-n" style="color:var(--sky)">${ALL_PROPS.filter(p=>p.type==='신축').length}</div><div class="ss-l">신축 매물</div></div>
+    <div class="ss"><div class="ss-n" style="color:var(--pur)">${ALL_PROPS.filter(p=>p.type==='구옥').length}</div><div class="ss-l">구옥 매물</div></div>
+    <div class="ss"><div class="ss-n" style="color:var(--wht)">${CLIENTS.length}</div><div class="ss-l">총 손님</div></div>
+    <div class="ss"><div class="ss-n" style="color:var(--acc)">${statuses['계약']||0}</div><div class="ss-l">계약</div></div>
+  `;
+}
+
+// ════════════════════════════════════
+// FILTER BAR
+// ════════════════════════════════════
+const STATUS_LIST = ['전체','대기','일정','완료','계약','보류'];
+let activeFilter = '전체';
+function renderFilterBar(){
+  const el = document.getElementById('filterBar');
+  const counts = CLIENTS.reduce((a,c)=>{a[c.status]=(a[c.status]||0)+1;return a;},{});
+  counts['전체']=CLIENTS.length;
+  el.innerHTML = STATUS_LIST.map(s=>`
+    <button class="fc${activeFilter===s?' on':''}" onclick="setFilter('${s}',this)">
+      ${s}<span class="fc-count">${counts[s]||0}</span>
+    </button>`).join('') +
+    `<button class="fc" onclick="setFilter('무입주',this)">🏠 무입주</button>`;
+}
+function setFilter(s,btn){
+  activeFilter=s;
+  document.querySelectorAll('.fc').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderClients();
+}
+
+// ════════════════════════════════════
+// RENDER CLIENTS
+// ════════════════════════════════════
+let currentPropClient = null;
+function renderClients(list){
+  const q = document.getElementById('srchBox').value.toLowerCase();
+  let items = list || CLIENTS;
+  if(q) items = items.filter(c=>c.name.toLowerCase().includes(q)||c.phone.includes(q)||(c.region&&c.region.toLowerCase().includes(q)));
+  if(activeFilter!=='전체'&&!list){
+    if(activeFilter==='무입주') items=items.filter(c=>c.tags&&c.tags.some(t=>t.t.includes('무입주')));
+    else items=items.filter(c=>c.status===activeFilter);
+  }
+  const grid = document.getElementById('clientGrid');
+  if(!items.length){grid.innerHTML='<div class="empty">해당하는 손님이 없습니다.</div>';return;}
+  grid.innerHTML = items.map(c=>renderCard(c)).join('');
+  items.forEach(c=>{renderMemoList(c.id);loadNotes(c.id);});
+}
+function renderCard(c){
+  const ps = (c.props||[]).map((cp,i)=>{
+    const p = getProp(cp.propId);
+    if(!p) return '';
+    const ctBtns = (p.contacts||[]).map(ph=>`<button class="pcall-btn" onclick="dialCall('${ph}')">📞 ${ph}</button>`).join('');
+    return `<div class="pr${i===0?' top':''}">
+      <div class="pr-head">
+        <div class="pnum p${cp.n}">${cp.n}</div>
+        <div class="pn">${p.name}<span class="pt ${p.type==='신축'?'pt-n':'pt-o'}">${p.type}</span></div>
+      </div>
+      <div class="pinfo">
+        💰 <span class="hi">${(p.price).toLocaleString()}만</span> · 담보실입 <span class="${p.dep===0?'ok':'hi'}">${depStr(p)}</span>
+        ${p.monthly?` · 월${p.monthly}만`:''}${p.r?` · <span class="ok">R${p.r.toLocaleString()}만</span>`:''}
+        ${p.taxSupport?` · <span class="ok">취득세↓</span>`:''}
+        <br><span style="color:var(--gray);font-size:10px">${p.feat?p.feat.substring(0,60)+(p.feat.length>60?'...':''):''}</span>
+        <br><span style="color:#4A5568;font-size:10px">📍 ${p.addr}</span>
+      </div>
+      ${ctBtns?`<div class="pcall">${ctBtns}</div>`:''}
+    </div>`;
+  }).join('');
+  const stBadge = `<span class="st-badge st-${c.status}">${c.status==='대기'?'⏳ 대기':c.status==='일정'?'📅 일정확정':c.status==='완료'?'✅ 투어완료':c.status==='계약'?'🤝 계약':c.status==='보류'?'⏸ 보류':c.status}</span>`;
+  const condRows = Object.entries(c.cond||{}).map(([k,v])=>`<div class="cdr"><span class="cdl">${k}</span><span class="cdv ${v.includes('없음')||v.includes('확정')?'ok':v.includes('낮음')||v.includes('있음')?'warn':''}">${v}</span></div>`).join('');
+  return `<div class="cc status-${c.status}" id="card-${c.id}">
+    <div class="cc-h">
+      <div class="rk ${c.rc||'custom'}">${c.rank||'?'}</div>
+      <div class="ci">
+        <div class="cn">${c.name}<span class="cp">${c.phone}</span></div>
+        <div class="cr">📍 ${c.region||''}</div>
+        <div class="tags">${(c.tags||[]).map(t=>`<span class="tag ${t.c}">${t.t}</span>`).join('')}</div>
+      </div>
+      ${stBadge}
+      <button class="call-b" onclick="dialCall('${c.phone}')">📞 전화</button>
+    </div>
+    <div class="cc-b">
+      <!-- 조건 -->
+      <div class="col">
+        <div class="col-hd">손님 조건</div>
+        ${condRows}
+        <div class="ln">💡 ${c.loan||''}</div>
+      </div>
+      <!-- 매물 -->
+      <div class="col">
+        <div class="col-hd">추천 매물 <button style="float:right;background:var(--blue);color:#fff;border:none;border-radius:4px;padding:1px 7px;font-size:9px;cursor:pointer;" onclick="openPropSearch('${c.id}')">+ 매물 변경</button></div>
+        ${ps}
+      </div>
+      <!-- 미팅 메모 -->
+      <div class="col">
+        <div class="col-hd">📝 미팅 메모</div>
+        <div class="memo-list" id="mlist-${c.id}"></div>
+        <div class="memo-add">
+          <textarea class="memo-ta" id="mta-${c.id}" placeholder="미팅 내용, 피드백, 다음 할 일..."></textarea>
+          <div class="memo-row">
+            <select class="mini-sel" id="mauth-${c.id}">
+              <option>황과장</option><option>실장</option><option>이사</option>
+            </select>
+            <select class="mini-sel" id="mst-${c.id}">
+              <option>상담</option><option>투어</option><option>계약</option><option>보류</option>
+            </select>
+            <button class="memo-save" onclick="saveMemo('${c.id}')">저장</button>
+          </div>
+        </div>
+      </div>
+      <!-- 비고 -->
+      <div class="col">
+        <div class="col-hd">📋 비고 · 세부사항</div>
+        <textarea class="notes-area" id="notes-${c.id}" placeholder="이사 날짜, 가족구성, 특이조건, 연락 약속..." oninput="autoSaveNotes('${c.id}')">${c.notes||''}</textarea>
+        <div class="notes-saved" id="nsaved-${c.id}">✅ 저장됨</div>
+        <div style="font-size:10px;color:var(--gray);margin-top:4px;">입력하면 자동 저장됩니다</div>
+      </div>
+    </div>
+    <div class="cc-f">
+      <span style="font-size:10px;color:var(--gray)">진행 체크</span>
+      <div class="chks">
+        <label class="chk"><input type="checkbox" onchange="toggleChk(this)"> 전화완료</label>
+        <label class="chk"><input type="checkbox" onchange="toggleChk(this)"> 매물확정</label>
+        <label class="chk"><input type="checkbox" onchange="toggleChk(this)"> 대출구조</label>
+        <label class="chk"><input type="checkbox" onchange="toggleChk(this)"> 투어완료</label>
+      </div>
+      <div class="st-btns">
+        <button class="stb stb-s" onclick="setStatus('${c.id}','일정')">📅 일정확정</button>
+        <button class="stb stb-d" onclick="setStatus('${c.id}','완료')">✅ 투어완료</button>
+        <button class="stb stb-c" onclick="setStatus('${c.id}','계약')">🤝 계약</button>
+        <button class="stb stb-h" onclick="setStatus('${c.id}','보류')">⏸ 보류</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════
+// STATUS BUTTONS — WORKING
+// ════════════════════════════════════
+function setStatus(cid, status){
+  const c = CLIENTS.find(x=>x.id===cid);
+  if(!c) return;
+  c.status = status;
+  saveClients();
+  // update card class + badge live
+  const card = document.getElementById('card-'+cid);
+  if(card){
+    card.className = `cc status-${status}`;
+    const badge = card.querySelector('.st-badge');
+    if(badge){
+      badge.className = `st-badge st-${status}`;
+      const labels = {대기:'⏳ 대기',일정:'📅 일정확정',완료:'✅ 투어완료',계약:'🤝 계약',보류:'⏸ 보류'};
+      badge.textContent = labels[status]||status;
+    }
+  }
+  renderFilterBar();
+  updateStats();
+}
+
+// ════════════════════════════════════
+// MEMO
+// ════════════════════════════════════
+function saveMemo(cid){
+  const c = CLIENTS.find(x=>x.id===cid);
+  if(!c) return;
+  const text = document.getElementById('mta-'+cid).value.trim();
+  if(!text) return;
+  const auth = document.getElementById('mauth-'+cid).value;
+  const st = document.getElementById('mst-'+cid).value;
+  if(!c.memos) c.memos=[];
+  c.memos.unshift({text,auth,st,date:new Date().toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})});
+  saveClients();
+  document.getElementById('mta-'+cid).value='';
+  renderMemoList(cid);
+}
+function renderMemoList(cid){
+  const c = CLIENTS.find(x=>x.id===cid);
+  const el = document.getElementById('mlist-'+cid);
+  if(!el||!c) return;
+  const memos = c.memos||[];
+  if(!memos.length){el.innerHTML='<div style="font-size:10px;color:var(--gray);padding:3px 0;">메모 없음</div>';return;}
+  el.innerHTML = memos.map(m=>`<div class="mi">
+    <div class="mi-meta"><span class="mi-auth">${m.auth}</span><span class="mi-date">${m.date}</span></div>
+    <div class="mi-text">${m.text}</div>
+    <span class="mi-st ms-${m.st}">${m.st}</span>
+  </div>`).join('');
+}
+
+// ════════════════════════════════════
+// NOTES (비고)
+// ════════════════════════════════════
+let notesTimers = {};
+function autoSaveNotes(cid){
+  clearTimeout(notesTimers[cid]);
+  notesTimers[cid] = setTimeout(()=>{
+    const c = CLIENTS.find(x=>x.id===cid);
+    if(!c) return;
+    c.notes = document.getElementById('notes-'+cid).value;
+    saveClients();
+    const sv = document.getElementById('nsaved-'+cid);
+    if(sv){sv.style.display='block';setTimeout(()=>sv.style.display='none',1500);}
+  },600);
+}
+function loadNotes(cid){
+  const c = CLIENTS.find(x=>x.id===cid);
+  const el = document.getElementById('notes-'+cid);
+  if(el&&c) el.value = c.notes||'';
+}
+
+// ════════════════════════════════════
+// ADD CLIENT
+// ════════════════════════════════════
+function addClient(){
+  const name = document.getElementById('nc_name').value.trim();
+  const phone = document.getElementById('nc_phone').value.trim();
+  if(!name||!phone){alert('이름과 전화번호는 필수입니다.');return;}
+  const budget = parseInt(document.getElementById('nc_budget').value)||0;
+  const credit = parseInt(document.getElementById('nc_credit').value)||0;
+  const loan = parseInt(document.getElementById('nc_loan').value)||0;
+  const region = document.getElementById('nc_region').value.trim();
+  const move = document.getElementById('nc_move').value.trim();
+  const note = document.getElementById('nc_note').value.trim();
+  const minDep = parseInt(document.getElementById('nc_minDep').value);
+  const newC = {
+    id:'c'+Date.now(), rank:CLIENTS.length+1, rc:'custom',
+    name, phone, region, status:'대기',
+    tags:[
+      region?{t:'📍 '+region,c:'tb'}:null,
+      minDep>0?{t:'무입주 원함',c:'to'}:null,
+      move?{t:move+' 이사',c:'tgy'}:null
+    ].filter(Boolean),
+    cond:{희망지역:region||'-',예산:budget?budget.toLocaleString()+'만':'-',기대출:loan?loan.toLocaleString()+'만':'없음',신용:credit?credit+'점':'미확인',이사시기:move||'미정',무입주:minDep===2?'필수':minDep===1?'원함':'미정'},
+    loan:credit>=800?'신용 양호 → 1금융 우선 접근':credit>=700?'신용 중간 → 1금융 가능, 조건 확인':credit>0?'신용 낮음 → 담보 위주 접근':'신용 미확인 → 상담 후 구조 설계',
+    props:[],notes:note,memos:[]
+  };
+  // Auto-match top props
+  const regionKey = region.replace(/시$/,'').replace(/구$/,'').replace(/군$/,'');
+  const matched = ALL_PROPS.filter(p=>{
+    if(!p.region.includes(regionKey)&&regionKey) return false;
+    if(budget&&p.price>budget) return false;
+    return true;
+  }).sort((a,b)=>{
+    let sa=0,sb=0;
+    if(minDep>0){if(a.dep===0)sa+=3;else if(a.dep<=2000)sa+=2;if(b.dep===0)sb+=3;else if(b.dep<=2000)sb+=2;}
+    if(a.taxSupport)sa+=1;if(b.taxSupport)sb+=1;
+    return sb-sa;
+  }).slice(0,3);
+  newC.props = matched.map((p,i)=>({propId:p.id,n:i+1,match:'자동매칭'}));
+  CLIENTS.push(newC);
+  saveClients();
+  updateStats();
+  renderFilterBar();
+  renderClients();
+  closeModal('addClientModal');
+  ['nc_name','nc_phone','nc_region','nc_budget','nc_credit','nc_loan','nc_move','nc_note'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ════════════════════════════════════
+// PROP SEARCH
+// ════════════════════════════════════
+function openPropSearch(cid){
+  currentPropClient = cid;
+  // populate region select
+  const sel = document.getElementById('propSearchReg');
+  const regs = [...new Set(ALL_PROPS.map(p=>p.region))].sort();
+  sel.innerHTML = '<option value="">전체 지역</option>' + regs.map(r=>`<option value="${r}">${r}</option>`).join('');
+  document.getElementById('propSearchInput').value='';
+  renderPropSearchTable();
+  document.getElementById('propSearchModal').classList.add('open');
+}
+function renderPropSearchTable(){
+  const q = document.getElementById('propSearchInput').value.toLowerCase();
+  const reg = document.getElementById('propSearchReg').value;
+  let props = ALL_PROPS;
+  if(q) props = props.filter(p=>p.name.toLowerCase().includes(q)||p.addr.toLowerCase().includes(q));
+  if(reg) props = props.filter(p=>p.region===reg);
+  const el = document.getElementById('propSearchTable');
+  el.innerHTML = `<table class="prop-table">
+    <thead><tr><th>매물명</th><th>지역</th><th>가격</th><th>담보실입</th><th>R</th><th>연락처</th><th>추가</th></tr></thead>
+    <tbody>${props.slice(0,60).map(p=>`<tr>
+      <td class="pn-cell">${p.name}<br><span style="font-size:9px;color:var(--gray)">${p.type}</span></td>
+      <td>${p.region}</td>
+      <td>${(p.price).toLocaleString()}만</td>
+      <td class="${p.dep===0?'dep-ok':'dep-num'}">${depStr(p)}</td>
+      <td>${p.r?p.r.toLocaleString()+'만':'-'}</td>
+      <td class="p-call-sm">${(p.contacts||[]).join('<br>')||'-'}</td>
+      <td><button class="prop-add-btn" onclick="addPropToClient('${p.id}')">추가</button></td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+function addPropToClient(propId){
+  const c = CLIENTS.find(x=>x.id===currentPropClient);
+  if(!c) return;
+  if(!c.props) c.props=[];
+  if(c.props.find(p=>p.propId===propId)){alert('이미 추가된 매물입니다.');return;}
+  if(c.props.length>=5){alert('매물은 최대 5개까지 추가 가능합니다.');return;}
+  c.props.push({propId,n:c.props.length+1,match:'수동추가'});
+  saveClients();
+  renderClients();
+  closeModal('propSearchModal');
+}
+
+// ════════════════════════════════════
+// PROP MAIN PAGE
+// ════════════════════════════════════
+function initPropPage(){
+  const regs = [...new Set(ALL_PROPS.map(p=>p.region))].sort();
+  const tabEl = document.getElementById('propRegTabs');
+  tabEl.innerHTML = `<button class="rt on" onclick="setPropReg('',this)">전체</button>` +
+    regs.map(r=>`<button class="rt" onclick="setPropReg('${r}',this)">${r}</button>`).join('');
+  filterProps();
+}
+let propRegFilter='';
+function setPropReg(r,btn){
+  propRegFilter=r;
+  document.querySelectorAll('.rt').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  filterProps();
+}
+function filterProps(){
+  const q = document.getElementById('propSrch').value.toLowerCase();
+  const depOnly = document.getElementById('depOnlyChk').checked;
+  let props = ALL_PROPS;
+  if(q) props=props.filter(p=>p.name.toLowerCase().includes(q)||p.addr.toLowerCase().includes(q));
+  if(propRegFilter) props=props.filter(p=>p.region===propRegFilter);
+  if(depOnly) props=props.filter(p=>p.dep===0);
+  const el = document.getElementById('propListMain');
+  el.innerHTML = `<table class="prop-table" style="width:100%">
+    <thead><tr><th>매물명</th><th>지역</th><th>가격</th><th>담보실입</th><th>월납입</th><th>R</th><th>취득세</th><th>비고</th><th>분양사무실 연락처</th></tr></thead>
+    <tbody>${props.map(p=>`<tr>
+      <td class="pn-cell">${p.name}<br><span style="font-size:9px;color:var(--gray)">${p.type}${p.duplex?' · 복층':''}</span></td>
+      <td style="font-size:10px">${p.region}</td>
+      <td><b style="color:var(--acc)">${(p.price).toLocaleString()}만</b></td>
+      <td class="${p.dep===0?'dep-ok':'dep-num'}">${depStr(p)}</td>
+      <td style="color:var(--ltgray)">${p.monthly?p.monthly+'만':'-'}</td>
+      <td style="color:var(--grn)">${p.r?p.r.toLocaleString()+'만':'-'}</td>
+      <td style="color:${p.taxSupport?'var(--grn)':'var(--gray)'}">${p.taxSupport?'O':'X'}</td>
+      <td style="font-size:10px;color:var(--gray);max-width:180px">${p.feat?p.feat.substring(0,60)+(p.feat.length>60?'...':''):''}</td>
+      <td class="p-call-sm">${(p.contacts||[]).map(ph=>`<button class="pcall-btn" onclick="dialCall('${ph}')">${ph}</button>`).join(' ')||'<span style="color:var(--gray)">-</span>'}</td>
+    </tr>`).join('')}</tbody>
+  </table><div style="font-size:10px;color:var(--gray);margin-top:8px;">총 ${props.length}개 매물</div>`;
+}
+
+// ════════════════════════════════════
+// PHONE / UTILS
+// ════════════════════════════════════
+function dialCall(phone){
+  // Try tel: protocol first, fallback to clipboard
+  const cleaned = phone.replace(/[^0-9]/g,'');
+  if(/Android|iPhone|iPad/i.test(navigator.userAgent)){
+    window.location.href = 'tel:'+cleaned;
+  } else {
+    navigator.clipboard.writeText(phone).then(()=>{
+      const msg = `📞 ${phone} — 번호가 복사되었습니다!`;
+      showToast(msg);
+    }).catch(()=>showToast('📞 '+phone));
+  }
+}
+function showToast(msg){
+  let t = document.getElementById('toast');
+  if(!t){
+    t = document.createElement('div');
+    t.id='toast';
+    t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1B6BAD;color:#fff;padding:10px 20px;border-radius:8px;font-size:12px;font-family:Noto Sans KR,sans-serif;z-index:9999;transition:.3s;box-shadow:0 4px 16px rgba(0,0,0,.4)';
+    document.body.appendChild(t);
+  }
+  t.textContent=msg;
+  t.style.opacity='1';
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.style.opacity='0',2200);
+}
+
+// ════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════
+function goPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nv').forEach(n=>n.classList.remove('on'));
+  document.getElementById('page-'+name).classList.add('on');
+  el.classList.add('on');
+  const titles={tour:'투어 리스트',props:'매물 전체 (신축+구옥)',check:'투어 체크리스트'};
+  document.getElementById('pageTitle').textContent=titles[name]||name;
+  if(name==='props') initPropPage();
+}
+function filterClients(){ renderClients(); }
+function toggleChk(cb){ cb.parentElement.classList.toggle('dn',cb.checked); }
+function toggleCl(cb){ cb.parentElement.classList.toggle('dn',cb.checked); }
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function openAddClientModal(){ openModal('addClientModal'); }
+function openXlsxModal(){ openModal('xlsxModal'); }
+// close modals on overlay click
+document.querySelectorAll('.ov').forEach(ov=>ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('open');}));
+
+// ════════════════════════════════════
+// XLSX UPLOAD (parse with SheetJS CDN)
+// ════════════════════════════════════
+function handleXlsxUpload(input){
+  const file = input.files[0];
+  if(!file) return;
+  const st = document.getElementById('xlsxStatus');
+  st.textContent='📂 읽는 중...';
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    try {
+      if(typeof XLSX==='undefined'){st.textContent='⚠️ SheetJS 로딩 필요. 잠시 후 재시도...';return;}
+      const wb = XLSX.read(e.target.result,{type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws,{defval:''});
+      st.textContent = `✅ ${rows.length}행 로드됨. 손님 DB에 반영하려면 "손님 추가" 버튼을 이용해주세요.`;
+      console.log('Loaded rows:', rows.slice(0,3));
+    } catch(err){
+      st.textContent='❌ 파일 읽기 실패: '+err.message;
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ════════════════════════════════════
+// INIT
+// ════════════════════════════════════
+// Load SheetJS
+const sheetScript = document.createElement('script');
+sheetScript.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+document.head.appendChild(sheetScript);
+
+updateStats();
+renderFilterBar();
+renderClients();
+</script>
+</body>
+</html>
